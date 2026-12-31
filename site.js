@@ -428,6 +428,18 @@
     line.dataset.scrambling = 'true';
     letters.forEach((letter, index) => {
       window.setTimeout(() => {
+        if (letter.classList.contains('brand-spark-wrap')) {
+          letter.classList.add('is-morphing');
+          const svg = letter.querySelector('.brand-spark-a');
+          if (window.gsap && svg) {
+            gsap.fromTo(svg, { rotation: -90, scale: .72 }, { rotation: 0, scale: 1, duration: .36, ease: 'back.out(1.6)', overwrite: true });
+          }
+          window.setTimeout(() => {
+            letter.classList.remove('is-morphing');
+            if (index === letters.length - 1) line.dataset.scrambling = 'false';
+          }, 180);
+          return;
+        }
         let tick = 0;
         const cycle = () => {
           letter.classList.add('is-morphing');
@@ -452,14 +464,25 @@
   };
   if (!motionOff) {
     wordmarkLines.forEach((line, lineIndex) => {
-      const word = line.textContent.trim();
-      line.replaceChildren(...[...word].map((character) => {
-        const letter = document.createElement('span');
-        letter.className = 'brand-letter';
-        letter.dataset.final = character;
-        letter.textContent = character;
-        return letter;
-      }));
+      const rebuilt = [];
+      [...line.childNodes].forEach((node) => {
+        if (node.nodeType === Node.TEXT_NODE) {
+          [...node.textContent.trim()].forEach((character) => {
+            const letter = document.createElement('span');
+            letter.className = 'brand-letter';
+            letter.dataset.final = character;
+            letter.textContent = character;
+            rebuilt.push(letter);
+          });
+        } else if (node.nodeType === Node.ELEMENT_NODE) {
+          const wrap = document.createElement('span');
+          wrap.className = 'brand-letter brand-spark-wrap';
+          wrap.dataset.final = 'a';
+          wrap.append(node);
+          rebuilt.push(wrap);
+        }
+      });
+      line.replaceChildren(...rebuilt);
       const link = line.closest('a');
       if (link && !wordmarkLinks.has(link)) {
         wordmarkLinks.add(link);

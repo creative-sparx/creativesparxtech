@@ -115,11 +115,29 @@ html.lenis.lenis-smooth {
   flex-shrink: 0;
 }
 
-.nav.nav-pinned>a:first-child>span:last-child {
+.brand-line-sparx {
+  display: inline-flex;
+  align-items: center;
+  gap: .02em;
+}
+
+.brand-spark-a {
+  display: inline-block;
+  width: .58em;
+  height: .58em;
+  margin: .03em .01em 0;
+  vertical-align: baseline;
+  fill: currentColor;
+  flex-shrink: 0;
+}
+
+.nav.nav-pinned>a:first-child>span:last-child,
+.brand-studio {
   display: block !important;
-  font: 600 8px Inter, sans-serif !important;
-  letter-spacing: 4px !important;
-  margin-top: 4px !important;
+  font: 600 8px/1 Inter, sans-serif !important;
+  letter-spacing: .34em !important;
+  margin-top: 2px !important;
+  margin-left: 3.1em !important;
 }
 
 .nav.nav-pinned .nav-links {
