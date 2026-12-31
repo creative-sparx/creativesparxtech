@@ -233,66 +233,74 @@
       });
     }
 
-    /* ── General element reveals (.rv) ────────────────────────────── */
+    /* ── General element blur + rise scroll reveals (.rv) ──────────── */
     document.querySelectorAll('.rv:not(h1):not(h2):not(h3):not(.editorial-heading):not(.case-visual-item):not(.gallery-item):not(.approach-step):not(.story-block):not(.visual-block-heading)').forEach((item, index) => {
       gsap.fromTo(item,
-        { y: 28, autoAlpha: 0, clipPath: 'inset(0% 0% 9% 0%)' },
+        { y: 22, filter: 'blur(8px)', autoAlpha: 0 },
         {
-          y: 0, autoAlpha: 1, clipPath: 'inset(0% 0% 0% 0%)',
-          duration: .82, delay: (index % 3) * .06, ease: 'power3.out',
-          clearProps: 'clipPath,transform',
+          y: 0, filter: 'blur(0px)', autoAlpha: 1,
+          duration: .78, delay: (index % 3) * .06, ease: 'power3.out',
+          clearProps: 'transform,filter',
           onComplete: () => item.classList.add('is-visible'),
-          scrollTrigger: { trigger: item, start: 'top 96%', once: true, invalidateOnRefresh: true }
+          scrollTrigger: { trigger: item, start: 'top 94%', once: true, invalidateOnRefresh: true }
         });
     });
 
-    /* ── Editorial heading reveals (SplitText line-by-line) ────────── */
+    /* ── Editorial heading blur-word scroll reveals (GSAP SplitText) ── */
     document.querySelectorAll('.w h1.d, .w h2.d, .w h3.d, .case-page h1.d, .case-page h2.d, .case-page h3.d').forEach((heading) => {
       if (heading.closest('.hero') && heading.tagName === 'H1') return;
       heading.classList.add('is-visible');
       SplitText.create(heading, {
-        type: 'lines',
-        mask: 'lines',
-        linesClass: 'editorial-line',
+        type: 'words',
         autoSplit: true,
         aria: 'auto',
-        onSplit: (split) => gsap.from(split.lines, {
-          yPercent: 108,
-          autoAlpha: 0,
-          duration: .82,
-          stagger: .065,
-          ease: 'power3.out',
-          scrollTrigger: { trigger: heading, start: 'top 95%', once: true, invalidateOnRefresh: true }
-        })
+        onSplit: (split) => gsap.fromTo(split.words,
+          { y: 14, filter: 'blur(9px)', autoAlpha: 0 },
+          {
+            y: 0,
+            filter: 'blur(0px)',
+            autoAlpha: 1,
+            duration: .7,
+            stagger: .04,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity,visibility,filter',
+            scrollTrigger: { trigger: heading, start: 'top 92%', once: true, invalidateOnRefresh: true }
+          }
+        )
       });
     });
 
     /* ── Case-study metadata stagger ──────────────────────────────── */
     document.querySelectorAll('.case-meta>div,.case-meta>.text-link').forEach((item, index) => {
-      gsap.from(item, {
-        y: 22, autoAlpha: 0, duration: .75, delay: index * .08, ease: 'power3.out',
-        scrollTrigger: { trigger: item.parentElement, start: 'top 91%', once: true }
-      });
+      gsap.fromTo(item,
+        { y: 18, filter: 'blur(6px)', autoAlpha: 0 },
+        {
+          y: 0, filter: 'blur(0px)', autoAlpha: 1, duration: .72, delay: index * .08, ease: 'power3.out',
+          clearProps: 'transform,filter',
+          scrollTrigger: { trigger: item.parentElement, start: 'top 91%', once: true }
+        });
     });
 
     /* ── Story blocks stagger (case studies) ──────────────────────── */
     document.querySelectorAll('.story-block').forEach((block, index) => {
       gsap.fromTo(block,
-        { y: 30, autoAlpha: 0 },
+        { y: 24, filter: 'blur(7px)', autoAlpha: 0 },
         {
-          y: 0, autoAlpha: 1, duration: .8, delay: index * .08, ease: 'power3.out',
+          y: 0, filter: 'blur(0px)', autoAlpha: 1, duration: .78, delay: index * .08, ease: 'power3.out',
+          clearProps: 'transform,filter',
           onComplete: () => block.classList.add('is-visible'),
           scrollTrigger: { trigger: block, start: 'top 90%', once: true }
         });
     });
 
-    /* ── Approach steps (staggered clip-path) ─────────────────────── */
+    /* ── Approach steps (staggered blur-rise) ─────────────────────── */
     document.querySelectorAll('.approach-step').forEach((step, index) => {
       gsap.fromTo(step,
-        { y: 24, autoAlpha: 0, clipPath: 'inset(0 0 100% 0)' },
+        { y: 22, filter: 'blur(8px)', autoAlpha: 0 },
         {
-          y: 0, autoAlpha: 1, clipPath: 'inset(0)',
-          duration: .85, delay: index * .1, ease: 'power3.out',
+          y: 0, filter: 'blur(0px)', autoAlpha: 1,
+          duration: .8, delay: index * .1, ease: 'power3.out',
+          clearProps: 'transform,filter',
           onComplete: () => step.classList.add('is-visible'),
           scrollTrigger: { trigger: step, start: 'top 90%', once: true }
         });
@@ -726,16 +734,26 @@
     scheduleParallax();
   }
 
-  /* ── Fine pointer check & GSAP hero entrance choreography ──────── */
+  /* ── Fine pointer check & GSAP hero entrance choreography (blur focus-in) */
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
   if (!motionOff && hasGsap && document.querySelector('.hero-opening')) {
     const heroTl = gsap.timeline({ delay: 0.08 });
     heroTl
-      .fromTo('.hero-badge', { y: 14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.55, ease: 'power3.out', clearProps: 'transform,opacity,visibility' })
-      .fromTo('.hero-word', { yPercent: 112, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, stagger: 0.065, duration: 0.82, ease: 'power4.out', clearProps: 'transform,opacity,visibility' }, '-=0.35')
-      .fromTo('.hero-inline-shot', { scale: 0.68, rotation: -6, autoAlpha: 0 }, { scale: 1, rotation: 0, autoAlpha: 1, stagger: 0.14, duration: 0.72, ease: 'back.out(1.45)', clearProps: 'transform,opacity,visibility' }, '-=0.66')
-      .fromTo('.hero-descriptor, .hero-cta-row', { y: 18, autoAlpha: 0 }, { y: 0, autoAlpha: 1, stagger: 0.08, duration: 0.65, ease: 'power3.out', clearProps: 'transform,opacity,visibility' }, '-=0.48')
-      .fromTo('.hero-bottom-bar', { y: 14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.6, ease: 'power3.out', clearProps: 'transform,opacity,visibility' }, '-=0.4');
+      .fromTo('.hero-badge',
+        { y: 10, filter: 'blur(6px)', autoAlpha: 0 },
+        { y: 0, filter: 'blur(0px)', autoAlpha: 1, duration: 0.55, ease: 'power3.out', clearProps: 'transform,opacity,visibility,filter' })
+      .fromTo('.hero-word',
+        { y: 18, filter: 'blur(8px)', autoAlpha: 0 },
+        { y: 0, filter: 'blur(0px)', autoAlpha: 1, stagger: 0.08, duration: 0.78, ease: 'power3.out', clearProps: 'transform,opacity,visibility,filter' }, '-=0.35')
+      .fromTo('.hero-inline-shot',
+        { scale: 0.76, rotation: -5, filter: 'blur(6px)', autoAlpha: 0 },
+        { scale: 1, rotation: 0, filter: 'blur(0px)', autoAlpha: 1, stagger: 0.14, duration: 0.7, ease: 'back.out(1.4)', clearProps: 'transform,opacity,visibility,filter' }, '-=0.62')
+      .fromTo('.hero-descriptor, .hero-cta-row',
+        { y: 16, filter: 'blur(6px)', autoAlpha: 0 },
+        { y: 0, filter: 'blur(0px)', autoAlpha: 1, stagger: 0.08, duration: 0.65, ease: 'power3.out', clearProps: 'transform,opacity,visibility,filter' }, '-=0.45')
+      .fromTo('.hero-bottom-bar',
+        { y: 10, autoAlpha: 0 },
+        { y: 0, autoAlpha: 1, duration: 0.55, ease: 'power3.out', clearProps: 'transform,opacity,visibility' }, '-=0.4');
   }
 
   /* ── Magnetic buttons (site-wide) ──────────────────────────────── */
@@ -1809,6 +1827,86 @@
   };
 
   runWordmarkIntro();
+
+  /* ── Floating Black WhatsApp Quick-Chat Widget ─────────────────── */
+  if (!document.querySelector('.wa-widget')) {
+    const waWidget = document.createElement('div');
+    waWidget.className = 'wa-widget';
+    waWidget.innerHTML = `
+      <div class="wa-panel" id="wa-quick-panel" role="dialog" aria-label="Quick WhatsApp chat">
+        <div class="wa-panel-head">
+          <div class="wa-panel-title">
+            <span class="wa-panel-dot" aria-hidden="true"></span>
+            <div>
+              <b>Creative Sparx Studio</b>
+              <span>Usually replies within an hour</span>
+            </div>
+          </div>
+          <button class="wa-close" type="button" data-wa-close aria-label="Close WhatsApp chat">&times;</button>
+        </div>
+        <div class="wa-chips" role="group" aria-label="Quick topics">
+          <button class="wa-chip" type="button" data-wa-topic="Brand Identity">Brand Identity</button>
+          <button class="wa-chip" type="button" data-wa-topic="New Website">Website</button>
+          <button class="wa-chip" type="button" data-wa-topic="UI/UX Design">UI/UX</button>
+          <button class="wa-chip" type="button" data-wa-topic="Pricing &amp; Timeline">Pricing</button>
+        </div>
+        <textarea class="wa-input" data-wa-input placeholder="Type a quick message..." rows="3"></textarea>
+        <button class="wa-send" type="button" data-wa-send>
+          <span>Chat on WhatsApp</span>
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </button>
+      </div>
+      <button class="wa-trigger" type="button" data-wa-trigger aria-expanded="false" aria-controls="wa-quick-panel">
+        <span class="wa-trigger-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.81 14.08c-.24.68-1.41 1.3-1.95 1.38-.5.07-1.13.1-1.82-.12-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.8-4.17-4.95-4.36-.14-.19-1.18-1.57-1.18-3s.75-2.12 1.02-2.41c.27-.29.59-.36.79-.36.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.58.83 2.02.9 2.17.07.15.12.32.02.51-.1.19-.15.32-.29.49-.14.17-.3.38-.43.51-.14.14-.29.3-.13.59.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.42.29.14.46.12.63-.07.17-.19.73-.85.92-1.14.19-.29.39-.24.66-.14.27.1 1.71.81 2 .95.29.14.49.22.56.34.07.12.07.7-.17 1.38z"/></svg>
+        </span>
+        <span>WhatsApp</span>
+      </button>
+    `;
+    document.body.append(waWidget);
+
+    const trigger = waWidget.querySelector('[data-wa-trigger]');
+    const closeBtn = waWidget.querySelector('[data-wa-close]');
+    const input = waWidget.querySelector('[data-wa-input]');
+    const sendBtn = waWidget.querySelector('[data-wa-send]');
+    const chips = [...waWidget.querySelectorAll('[data-wa-topic]')];
+
+    const setWaOpen = (open) => {
+      waWidget.classList.toggle('is-open', open);
+      trigger.setAttribute('aria-expanded', String(open));
+      if (open) window.setTimeout(() => input.focus(), 140);
+    };
+
+    trigger.addEventListener('click', () => setWaOpen(!waWidget.classList.contains('is-open')));
+    closeBtn.addEventListener('click', () => setWaOpen(false));
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && waWidget.classList.contains('is-open')) setWaOpen(false);
+    });
+
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const topic = chip.dataset.waTopic || '';
+        chips.forEach((item) => item.classList.toggle('is-selected', item === chip));
+        if (!input.value.trim()) {
+          input.value = `Hi Creative Sparx Studio, I'd like to talk about ${topic}.`;
+        }
+        input.focus();
+      });
+    });
+
+    const openWhatsApp = () => {
+      const msg = input.value.trim() || "Hi Creative Sparx Studio, I'd like to start a project.";
+      window.open(`https://wa.me/2349161826203?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    };
+
+    sendBtn.addEventListener('click', openWhatsApp);
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        openWhatsApp();
+      }
+    });
+  }
 
   /* ── Service param pre-select ──────────────────────────────────── */
   const params = new URLSearchParams(window.location.search);
