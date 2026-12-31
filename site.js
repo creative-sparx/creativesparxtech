@@ -553,6 +553,10 @@
 
   const morphLetterOnEnter = (span) => {
     if (motionOff) return;
+    if (span._restoreTimer) {
+      clearTimeout(span._restoreTimer);
+      span._restoreTimer = null;
+    }
     const base = (span.dataset.final || '').toUpperCase();
     const glyphs = letterGlyphMap[base] || [{ text: base, cls: 'font-serif' }, { text: base, cls: 'font-script' }, { svg: svgSparx }];
     const currentIndex = Number(span.dataset.hoverCycle || 0);
@@ -570,9 +574,13 @@
     setSpanGlyph(span, nextGlyph, true);
   };
 
-  const restoreLetterOnLeave = (span) => {
+  const restoreLetterOnLeave = (span, delay = 320) => {
     if (motionOff) return;
-    setSpanGlyph(span, span.dataset.final || '', false);
+    if (span._restoreTimer) clearTimeout(span._restoreTimer);
+    span._restoreTimer = setTimeout(() => {
+      setSpanGlyph(span, span.dataset.final || '', false);
+      span._restoreTimer = null;
+    }, delay);
   };
 
   window.addEventListener('resize', () => {
@@ -585,10 +593,9 @@
   document.querySelectorAll('[data-footer-wordmark]').forEach((wordmark) => {
     const rawText = wordmark.textContent.trim().toUpperCase();
     wordmark.setAttribute('aria-label', rawText);
-    const nonSpaceChars = [...rawText].filter((ch) => ch !== ' ');
-    let nonSpaceIndex = 0;
 
     const fragment = document.createDocumentFragment();
+    const interactiveLetters = [];
     [...rawText].forEach((ch) => {
       if (ch === ' ') {
         const space = document.createElement('span');
@@ -598,22 +605,34 @@
         fragment.append(space);
         return;
       }
-      const currentIndex = nonSpaceIndex;
-      nonSpaceIndex += 1;
-      const isInnerLetter = currentIndex > 0 && currentIndex < nonSpaceChars.length - 1;
       const span = document.createElement('span');
-      span.className = isInnerLetter ? 'footer-letter is-interactive' : 'footer-letter';
+      span.className = 'footer-letter is-interactive';
       span.dataset.final = ch;
       span.dataset.hoverCycle = '0';
       span.textContent = ch;
-      if (!motionOff && isInnerLetter) {
+      if (!motionOff) {
         span.addEventListener('pointerenter', () => morphLetterOnEnter(span));
-        span.addEventListener('pointerleave', () => restoreLetterOnLeave(span));
+        span.addEventListener('pointerleave', () => restoreLetterOnLeave(span, 320));
+        span.addEventListener('click', () => {
+          morphLetterOnEnter(span);
+          restoreLetterOnLeave(span, 900);
+        });
       }
+      interactiveLetters.push(span);
       fragment.append(span);
     });
 
     wordmark.replaceChildren(fragment);
+
+    const playWordmarkRipple = () => {
+      if (motionOff || !interactiveLetters.length) return;
+      interactiveLetters.forEach((span, idx) => {
+        setTimeout(() => {
+          morphLetterOnEnter(span);
+          restoreLetterOnLeave(span, 420);
+        }, idx * 55);
+      });
+    };
 
     if (!motionOff && window.gsap && window.ScrollTrigger) {
       gsap.from(wordmark, {
@@ -624,9 +643,18 @@
         scrollTrigger: {
           trigger: wordmark,
           start: 'top 94%',
-          once: true
+          once: true,
+          onEnter: playWordmarkRipple
         }
       });
+    } else if (!motionOff && 'IntersectionObserver' in window) {
+      const obs = new IntersectionObserver((entries) => {
+        if (entries[0]?.isIntersecting) {
+          playWordmarkRipple();
+          obs.disconnect();
+        }
+      }, { threshold: 0.25 });
+      obs.observe(wordmark);
     }
   });
 
@@ -665,13 +693,16 @@
       .fromTo('.hero-bottom-bar', { y: 14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.6, ease: 'power3.out', clearProps: 'transform,opacity,visibility' }, '-=0.4');
   }
 
-  /* ── Magnetic buttons ──────────────────────────────────────────── */
+  /* ── Magnetic buttons (site-wide) ──────────────────────────────── */
   if (!motionOff && finePointer.matches) {
-    document.querySelectorAll('[data-magnetic]').forEach((button) => {
+    document.querySelectorAll('[data-magnetic], .btn, .footer-pill').forEach((button) => {
+      if (button.dataset.magneticBound) return;
+      button.dataset.magneticBound = 'true';
       button.addEventListener('pointermove', (event) => {
         const bounds = button.getBoundingClientRect();
-        button.style.setProperty('--magnetic-x', `${((event.clientX - bounds.left) / bounds.width - 0.5) * 8}px`);
-        button.style.setProperty('--magnetic-y', `${((event.clientY - bounds.top) / bounds.height - 0.5) * 8}px`);
+        const strength = Number(button.dataset.magneticStrength || 12);
+        button.style.setProperty('--magnetic-x', `${((event.clientX - bounds.left) / bounds.width - 0.5) * strength}px`);
+        button.style.setProperty('--magnetic-y', `${((event.clientY - bounds.top) / bounds.height - 0.5) * strength}px`);
       });
       button.addEventListener('pointerleave', () => {
         button.style.setProperty('--magnetic-x', '0px');
@@ -680,7 +711,7 @@
     });
   }
 
-  /* ── Form handler ──────────────────────────────────────────────── */
+  /* ── Form handler (WhatsApp-first, optional prospect details) ───── */
   document.querySelectorAll('.f').forEach((form) => {
     let activeChannel = 'whatsapp';
     form.querySelectorAll('[data-submit-channel]').forEach((btn) => {
@@ -689,9 +720,24 @@
       });
     });
 
+    const messageBox = form.querySelector('textarea[name="message"]');
+    form.querySelectorAll('[data-prompt-chip]').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        if (!messageBox) return;
+        const starter = chip.dataset.promptChip || '';
+        if (!messageBox.value.trim()) {
+          messageBox.value = starter;
+        } else if (!messageBox.value.includes(starter)) {
+          messageBox.value = `${messageBox.value.trim()}\n${starter}`;
+        }
+        messageBox.focus();
+        messageBox.setSelectionRange(messageBox.value.length, messageBox.value.length);
+      });
+    });
+
     form.addEventListener('submit', (event) => {
       event.preventDefault();
-      const channel = event.submitter?.dataset?.submitChannel || activeChannel || 'email';
+      const channel = event.submitter?.dataset?.submitChannel || activeChannel || 'whatsapp';
       const values = new FormData(form);
       const services = values.getAll('service').filter(Boolean);
       const name = String(values.get('name') || '').trim();
@@ -701,33 +747,35 @@
       const budget = String(values.get('budget') || '').trim();
       const message = String(values.get('message') || '').trim();
 
-      const lines = [
-        `Name: ${name}`,
-        `Email: ${email}`,
+      const metaLines = [
+        name ? `Name: ${name}` : null,
+        email ? `Email: ${email}` : null,
         whatsapp ? `WhatsApp: ${whatsapp}` : null,
         company ? `Brand / Company: ${company}` : null,
         services.length ? `Services: ${services.join(', ')}` : null,
-        budget ? `Estimated budget: ${budget}` : null,
-        '',
-        'Project details:',
-        message
-      ].filter((line) => line !== null).join('\n');
+        budget ? `Estimated budget: ${budget}` : null
+      ].filter(Boolean);
+
+      const fullText = metaLines.length
+        ? `${message}\n\n—\n${metaLines.join('\n')}`
+        : message;
 
       const statusEl = form.querySelector('[data-form-status]');
       if (channel === 'whatsapp') {
-        const waText = encodeURIComponent(`Hi Creative Sparx Studio,\n\n${lines}`);
+        const greeting = name ? `Hi Creative Sparx Studio, I'm ${name}.` : 'Hi Creative Sparx Studio,';
+        const waText = encodeURIComponent(`${greeting}\n\n${fullText}`);
         if (statusEl) {
-          statusEl.textContent = 'Opening WhatsApp with your project brief ready to send...';
+          statusEl.textContent = 'Opening WhatsApp with your message ready to send...';
           statusEl.classList.add('is-visible');
         }
         window.open(`https://wa.me/2349161826203?text=${waText}`, '_blank', 'noopener');
         return;
       }
 
-      const subject = encodeURIComponent(`Creative Sparx enquiry — ${services[0] || 'New project'}`);
-      const body = encodeURIComponent(lines);
+      const subject = encodeURIComponent(`Creative Sparx enquiry — ${services[0] || name || 'New project'}`);
+      const body = encodeURIComponent(fullText);
       if (statusEl) {
-        statusEl.textContent = 'Opening your email app with your project brief pre-filled...';
+        statusEl.textContent = 'Opening your email app with your message ready to send...';
         statusEl.classList.add('is-visible');
       }
       window.location.href = `mailto:johnotolotrin@gmail.com?subject=${subject}&body=${body}`;
