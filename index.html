@@ -817,12 +817,20 @@
                     text-transform: uppercase
                 }
 
+                .hero-badge-dot {
+                    width: 6px;
+                    height: 6px;
+                    border-radius: 50%;
+                    background: #4ade80;
+                    box-shadow: 0 0 0 3px rgba(74, 222, 128, .22)
+                }
+
                 .hero-headline {
-                    font-size: clamp(46px, 7.4vw, 114px);
-                    font-weight: 800;
-                    line-height: 1.07;
-                    letter-spacing: -.045em;
-                    max-width: 1180px;
+                    font-size: clamp(52px, 8.2vw, 132px);
+                    font-weight: 900;
+                    line-height: 1.03;
+                    letter-spacing: -.048em;
+                    max-width: 1280px;
                     margin: 0 auto;
                     text-align: center;
                     display: block
@@ -842,7 +850,7 @@
                 }
 
                 .hero-headline .hero-muted {
-                    color: rgba(255, 255, 255, .44)
+                    color: rgba(255, 255, 255, .56)
                 }
 
                 .hero-headline .hero-accent-word {
@@ -852,12 +860,12 @@
                 .hero-inline-shot {
                     display: inline-flex;
                     vertical-align: middle;
-                    width: clamp(64px, 7.8vw, 118px);
-                    height: clamp(42px, 4.8vw, 72px);
+                    width: clamp(68px, 8.6vw, 134px);
+                    height: clamp(44px, 5.2vw, 80px);
                     margin: -.1em .12em 0;
                     border-radius: 999px;
                     overflow: hidden;
-                    border: 1.5px solid rgba(255, 255, 255, .28);
+                    border: 1.5px solid rgba(255, 255, 255, .3);
                     background: #0d0d0d;
                     box-shadow: 0 12px 30px rgba(0, 0, 0, .6);
                     transition: transform .38s cubic-bezier(.16, 1, .3, 1), border-color .28s ease
@@ -878,10 +886,10 @@
                 .hero-descriptor {
                     max-width: 580px;
                     margin: clamp(24px, 3.6vh, 38px) auto 0;
-                    font-size: clamp(16.5px, 1.4vw, 20px);
-                    line-height: 1.64;
+                    font-size: clamp(17px, 1.45vw, 21px);
+                    line-height: 1.62;
                     text-align: center;
-                    color: rgba(255, 255, 255, .68)
+                    color: rgba(255, 255, 255, .78)
                 }
 
                 .hero-cta-row {
@@ -947,7 +955,7 @@
                     border-radius: 28px 28px 0 0;
                     margin-top: -28px;
                     box-shadow: 0 -24px 64px rgba(0, 0, 0, .28);
-                    padding: clamp(32px, 4.5vw, 60px) 0;
+                    padding: clamp(64px, 8vw, 112px) 0 clamp(32px, 4.5vw, 56px);
                     overflow: hidden
                 }
 
@@ -1140,8 +1148,8 @@
 
                 @media(max-width:960px) {
                     .hero-headline {
-                        font-size: clamp(40px, 7.6vw, 78px);
-                        line-height: 1.08
+                        font-size: clamp(46px, 8.4vw, 88px);
+                        line-height: 1.05
                     }
                 }
 
@@ -1162,13 +1170,13 @@
                     }
 
                     .hero-headline {
-                        font-size: clamp(42px, 11.4vw, 62px);
-                        line-height: 1.05
+                        font-size: clamp(46px, 12.6vw, 68px);
+                        line-height: 1.03
                     }
 
                     .hero-inline-shot {
-                        width: clamp(56px, 15vw, 82px);
-                        height: clamp(36px, 9.4vw, 52px)
+                        width: clamp(58px, 15.8vw, 86px);
+                        height: clamp(38px, 9.8vw, 54px)
                     }
 
                     .hero-descriptor {
@@ -1185,7 +1193,7 @@
                     .crossed-marquee-band {
                         border-radius: 18px 18px 0 0;
                         margin-top: -18px;
-                        padding: 24px 0
+                        padding: 48px 0 24px
                     }
 
                     .crossed-marquee-stage {
@@ -1234,7 +1242,7 @@
                     }
 
                     .hero-headline {
-                        font-size: clamp(38px, 11vw, 50px)
+                        font-size: clamp(42px, 12.2vw, 56px)
                     }
 
                     .hero-cta-row {
@@ -1628,10 +1636,10 @@
                     <div class="hero hero-opening">
                         <div class="hero-main">
                             <div class="hero-badge">
-                                <span class="hero-badge-tag">Available</span>
+                                <span class="hero-badge-tag"><span class="hero-badge-dot" aria-hidden="true"></span>Available</span>
                                 <span>Brand &amp; Web Studio · Lagos, Nigeria</span>
                             </div>
-                            <h1 class="d hero-headline"><span class="hero-word-mask"><span class="hero-word">Good</span></span> <a class="hero-inline-shot" href="#case-misrahville" data-showreel-link aria-label="View Misrahville brand identity"><img src="./work/misrahville/Artboard%201345678.jpg" alt="" decoding="async"></a> <span class="hero-word-mask"><span class="hero-word">designs</span></span><br><span class="hero-word-mask"><span class="hero-word hero-muted">make</span></span> <a class="hero-inline-shot" href="#case-kova" data-showreel-link aria-label="View Kova fintech identity"><img src="./work/Kova/file_0000000086bc71f495c496a4165d1aa9.png" alt="" decoding="async"></a> <span class="hero-word-mask"><span class="hero-word hero-accent-word">great</span></span><br><span class="hero-word-mask"><span class="hero-word">business.</span></span></h1>
+                            <h1 class="d hero-headline"><span class="hero-word-mask"><span class="hero-word">Good</span></span> <a class="hero-inline-shot" href="#case-misrahville" data-showreel-link aria-label="View Misrahville brand identity"><img src="./work/misrahville/Artboard%201345678.jpg" alt="" fetchpriority="high" decoding="async"></a> <span class="hero-word-mask"><span class="hero-word">designs</span></span><br><span class="hero-word-mask"><span class="hero-word hero-muted">make</span></span> <a class="hero-inline-shot" href="#case-kova" data-showreel-link aria-label="View Kova fintech identity"><img src="./work/Kova/file_0000000086bc71f495c496a4165d1aa9.png" alt="" fetchpriority="high" decoding="async"></a> <span class="hero-word-mask"><span class="hero-word hero-accent-word">great</span></span><br><span class="hero-word-mask"><span class="hero-word">business.</span></span></h1>
                             <p class="hero-descriptor">We design and develop for brands.<br class="hero-br">We make complex ideas plain and simple.</p>
                             <div class="hero-cta-row">
                                 <a class="btn hero-btn-light" data-magnetic href="./Contact.dc.html">Start a project <svg class="cs-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
@@ -1639,7 +1647,7 @@
                             </div>
                         </div>
                         <div class="hero-bottom-bar">
-                            <a class="hero-scroll-cue" href="#work" aria-label="Scroll down to selected work">
+                            <a class="hero-scroll-cue" href="#showreel" aria-label="Scroll down to studio showreel">
                                 <span>Scroll down</span>
                                 <span class="hero-scroll-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></span>
                             </a>
@@ -1647,9 +1655,9 @@
                     </div>
                 </div>
             </section>
-            <section class="showreel-section" data-showreel aria-label="Selected studio visuals">
+            <section class="showreel-section" id="showreel" data-showreel aria-label="Selected studio visuals">
                 <div class="showreel-stage" data-showreel-stage>
-                    <img class="showreel-frame is-active" src="./work/misrahville/Artboard%201345678.jpg" alt="Misrahville brand identity visual" data-project="Misrahville" data-category="Brand identity" data-href="#case-misrahville" decoding="async">
+                    <img class="showreel-frame is-active" src="./work/misrahville/Artboard%201345678.jpg" alt="Misrahville brand identity visual" data-project="Misrahville" data-category="Brand identity" data-href="#case-misrahville" fetchpriority="high" decoding="async">
                     <img class="showreel-frame" src="./work/Kova/file_0000000086bc71f495c496a4165d1aa9.png" alt="Kova Visa Infinite card held in hand" data-project="Kova" data-category="Fintech · Brand identity" data-href="#case-kova" loading="lazy" decoding="async">
                     <img class="showreel-frame" src="./work/DSOCIOPAY/file_0000000015a0720c9edcc80cbbf116c8.png" alt="DSocioPay product design and frontend showcase" data-project="DSocioPay" data-category="Fintech · Product design" data-href="#case-dsociopay" loading="lazy" decoding="async">
                     <img class="showreel-frame" src="./work/DCMT/IMG-20260713-WA0025.jpg" alt="DCMT Polytechnic website and admissions visual" data-project="DCMT" data-category="Institution · Website" data-href="#case-dcmt" loading="lazy" decoding="async">
@@ -1717,7 +1725,7 @@
                 </div>
             </section>
             <section id="work" class="g">
-                <div class="c" style="padding-top:110px;padding-bottom:110px">
+                <div class="c" style="padding-top:clamp(64px,9vw,110px);padding-bottom:clamp(64px,9vw,110px)">
                     <h2 class="d rv" style="font-size:clamp(36px,5vw,72px);margin-bottom:48px">Selected <span
                             class="hl">work.</span></h2>
                     <div class="work-filters rv" role="group" aria-label="Filter projects"><button

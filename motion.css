@@ -1420,6 +1420,10 @@ body.menu-open {
   }
 }
 
+.project-card:active {
+  transform: scale(.985)
+}
+
 .project-card:focus-visible {
   outline: 3px solid #D44001;
   outline-offset: 5px;
