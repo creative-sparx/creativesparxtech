@@ -653,15 +653,16 @@
     scheduleParallax();
   }
 
-  /* ── Hero pointer glow ─────────────────────────────────────────── */
-  const hero = document.querySelector('.hero');
+  /* ── Fine pointer check & GSAP hero entrance choreography ──────── */
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
-  if (!motionOff && finePointer.matches && hero) {
-    hero.addEventListener('pointermove', (event) => {
-      const bounds = hero.getBoundingClientRect();
-      hero.style.setProperty('--hero-pointer-x', `${((event.clientX - bounds.left) / bounds.width) * 100}%`);
-      hero.style.setProperty('--hero-pointer-y', `${((event.clientY - bounds.top) / bounds.height) * 100}%`);
-    });
+  if (!motionOff && hasGsap && document.querySelector('.hero-opening')) {
+    const heroTl = gsap.timeline({ delay: 0.08 });
+    heroTl
+      .fromTo('.hero-badge', { y: 14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.55, ease: 'power3.out', clearProps: 'transform,opacity,visibility' })
+      .fromTo('.hero-word', { yPercent: 112, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, stagger: 0.065, duration: 0.82, ease: 'power4.out', clearProps: 'transform,opacity,visibility' }, '-=0.35')
+      .fromTo('.hero-inline-shot', { scale: 0.68, rotation: -6, autoAlpha: 0 }, { scale: 1, rotation: 0, autoAlpha: 1, stagger: 0.14, duration: 0.72, ease: 'back.out(1.45)', clearProps: 'transform,opacity,visibility' }, '-=0.66')
+      .fromTo('.hero-descriptor, .hero-cta-row', { y: 18, autoAlpha: 0 }, { y: 0, autoAlpha: 1, stagger: 0.08, duration: 0.65, ease: 'power3.out', clearProps: 'transform,opacity,visibility' }, '-=0.48')
+      .fromTo('.hero-bottom-bar', { y: 14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.6, ease: 'power3.out', clearProps: 'transform,opacity,visibility' }, '-=0.4');
   }
 
   /* ── Magnetic buttons ──────────────────────────────────────────── */
@@ -1427,6 +1428,23 @@
     startLoop();
 
     if (!motionOff && window.gsap && window.ScrollTrigger && stage) {
+      const heroOpening = document.querySelector('.hero-opening');
+      const heroSection = heroOpening?.closest('section.g');
+      const heroMain = heroOpening?.querySelector('.hero-main');
+      if (heroSection && heroMain) {
+        gsap.to(heroMain, {
+          yPercent: 10,
+          opacity: 0.45,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: heroSection,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: true
+          }
+        });
+      }
+
       gsap.fromTo(stage,
         { yPercent: -10, scale: 1.12 },
         {
@@ -1455,6 +1473,94 @@
     }
   });
 
+  /* ── Page-switching wipe curtain (creative-sparx-site-v2.html) ─── */
+  const PAGE_WIPE_KEY = 'creative-sparx:page-wipe';
+  let incomingPageWipe = null;
+  try {
+    const savedWipe = JSON.parse(sessionStorage.getItem(PAGE_WIPE_KEY) || 'null');
+    if (savedWipe && Date.now() - savedWipe.ts < 8000) {
+      incomingPageWipe = savedWipe;
+    }
+    sessionStorage.removeItem(PAGE_WIPE_KEY);
+  } catch (e) {
+    incomingPageWipe = null;
+  }
+
+  (() => {
+    if (motionOff) return;
+
+    const createWipeEl = (label) => {
+      const wipe = document.createElement('div');
+      wipe.className = 'cs-page-wipe';
+      wipe.setAttribute('aria-hidden', 'true');
+      wipe.innerHTML = `<span class="cs-page-wipe-title">${label}</span>`;
+      document.body.append(wipe);
+      return wipe;
+    };
+
+    if (incomingPageWipe) {
+      const wipe = createWipeEl(incomingPageWipe.title || 'Creative Sparx');
+      wipe.style.transform = 'scaleY(1)';
+      wipe.classList.add('show-title');
+      window.setTimeout(() => {
+        wipe.classList.remove('show-title');
+        wipe.style.transformOrigin = 'top';
+        const anim = wipe.animate(
+          [{ transform: 'scaleY(1)' }, { transform: 'scaleY(0)' }],
+          { duration: 540, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'forwards' }
+        );
+        anim.onfinish = () => wipe.remove();
+      }, 220);
+    }
+
+    const pageTitleFor = (url, link) => {
+      const path = url.pathname.split('/').pop().toLowerCase();
+      if (!path || path === 'index.html') return 'Home';
+      if (path.startsWith('work')) return 'Work';
+      if (path.startsWith('web')) return 'Web Design';
+      if (path.startsWith('branding')) return 'Branding';
+      if (path.startsWith('about')) return 'About';
+      if (path.startsWith('pricing')) return 'Pricing';
+      if (path.startsWith('contact')) return 'Contact';
+      return link.textContent.trim() || 'Creative Sparx';
+    };
+
+    let wipeBusy = false;
+    document.addEventListener('click', (event) => {
+      if (wipeBusy || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest('a[href]');
+      if (!link || link.target === '_blank' || link.hasAttribute('download')) return;
+      if (link.matches('.project-card[data-project-key], [data-showreel-link]')) return;
+
+      const rawHref = link.getAttribute('href') || '';
+      if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('mailto:') || rawHref.startsWith('tel:')) return;
+
+      const target = new URL(link.href, window.location.href);
+      if (target.origin !== window.location.origin) return;
+      if (target.pathname === window.location.pathname && target.hash) return;
+
+      event.preventDefault();
+      wipeBusy = true;
+      window.creativeSparxLenis?.stop();
+
+      const label = pageTitleFor(target, link);
+      try {
+        sessionStorage.setItem(PAGE_WIPE_KEY, JSON.stringify({ title: label, ts: Date.now() }));
+      } catch (e) { /* Continue transition */ }
+
+      const wipe = createWipeEl(label);
+      wipe.style.transformOrigin = 'bottom';
+      const anim = wipe.animate(
+        [{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }],
+        { duration: 520, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'forwards' }
+      );
+      window.setTimeout(() => wipe.classList.add('show-title'), 180);
+      anim.onfinish = () => {
+        window.setTimeout(() => window.location.assign(target.href), 140);
+      };
+    });
+  })();
+
   /* ── Wordmark Intro Sequence (Homepage) ────────────────────────── */
   const runWordmarkIntro = () => {
     const intro = document.querySelector('[data-site-intro]');
@@ -1467,7 +1573,7 @@
       window.creativeSparxLenis?.start();
     };
 
-    if (motionOff || !hasGsap) {
+    if (motionOff || !hasGsap || incomingPageWipe) {
       intro.remove();
       return;
     }

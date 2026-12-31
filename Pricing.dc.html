@@ -267,7 +267,59 @@
                 @media(max-width:1000px) {
 
                     .grid2,
-                    .grid3 {
+                    .grid3,
+                    .grid4 {
+                        grid-template-columns: 1fr
+                    }
+                }
+
+                .grid4 {
+                    display: grid;
+                    grid-template-columns: repeat(2, 1fr);
+                    gap: 24px
+                }
+
+                .pv s {
+                    font-size: .56em;
+                    font-weight: 600;
+                    opacity: .52;
+                    margin-right: 8px;
+                    text-decoration-thickness: 2px
+                }
+
+                .pc-meta {
+                    margin-top: -10px;
+                    font-size: 13px;
+                    font-weight: 600;
+                    opacity: .68
+                }
+
+                .addon-grid {
+                    display: grid;
+                    grid-template-columns: repeat(2, 1fr);
+                    gap: 16px 36px;
+                    margin-top: 28px
+                }
+
+                .addon-row {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: baseline;
+                    gap: 16px;
+                    padding: 16px 0;
+                    border-bottom: 1px solid rgba(17, 17, 17, .16);
+                    font-size: 17px;
+                    font-weight: 500
+                }
+
+                .addon-row b {
+                    font: 700 18px Poppins, sans-serif;
+                    color: #D44001;
+                    white-space: nowrap
+                }
+
+                @media(max-width:760px) {
+                    .addon-grid {
                         grid-template-columns: 1fr
                     }
                 }
@@ -459,8 +511,7 @@
                             aria-label="Open navigation"
                             aria-controls="site-navigation"><span></span><span></span></button>
                         <nav class="nav-links" id="site-navigation" aria-label="Main navigation"><a
-                                href="./Index.html">Home</a><a href="./Index.html#work">Work</a><a
-                                href="./Web.dc.html">Web</a><a href="./Branding.dc.html">Branding</a><a href="#plans"
+                                href="./Index.html">Home</a><a href="./Work.dc.html">Work</a><a href="./About.dc.html">About</a><a href="#plans"
                                 aria-current="page">Pricing</a><a class="btn o" href="./Contact.dc.html">Book a call</a>
                         </nav>
                     </header>
@@ -477,104 +528,286 @@
                 </div>
             </section>
             <section id="plans">
-                <div class="c" style="padding-top:110px;padding-bottom:60px">
-                    <h2 class="d rv" style="font-size:clamp(34px,4.6vw,64px);margin-bottom:40px">Brand and <span
-                            class="hl">web.</span></h2>
-                    <div class="grid2">
-                        <div class="pc rv" style="background:#ffffff;border:2px solid #111111"><span
-                                class="no">01</span>
+                <div class="c" style="padding-top:110px;padding-bottom:80px">
+                    <p style="font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#D44001;margin-bottom:10px" class="rv">01 · Brand Identity</p>
+                    <h2 class="d rv" style="font-size:clamp(34px,4.6vw,64px);margin-bottom:40px">Brand <span class="hl">packages.</span></h2>
+                    <div class="grid3">
+                        <div class="pc rv" style="background:#ffffff;border:2px solid #111111"><span class="no">01</span>
                             <h3>Brand Starter</h3>
-                            <div class="pv"><span class="n">₦40,000</span><span class="u">$40</span> <small>/
-                                    project</small></div>
+                            <div class="pv"><span class="n"><s>₦60,000</s> ₦40,000</span><span class="u"><s>$40</s> $27</span> <small>/ launch offer</small></div>
+                            <p class="pc-meta">2 revisions · 5–7 working days</p>
                             <ol>
-                                <li>Logo, 2 concepts, you pick 1</li>
-                                <li>Colour palette and fonts</li>
+                                <li>Logo (2 concepts, you pick 1)</li>
+                                <li>Colour palette and typography</li>
                                 <li>One-page brand sheet</li>
-                                <li>Instagram and LinkedIn profile kit</li>
-                            </ol><a class="btn k" href="./Contact.dc.html?service=Brand%20Identity">Select this plan</a>
+                                <li>Instagram &amp; LinkedIn profile kit</li>
+                                <li>PNG &amp; PDF (vector on request)</li>
+                            </ol><a class="btn k" href="./Contact.dc.html?service=Brand%20Identity">Select Brand Starter</a>
                         </div>
-                        <div class="pc rv" style="background:#ffffff;border:2px solid #111111"><span class="pop"
-                                style="background:#D44001">MOST POPULAR</span><span class="no">02</span>
-                            <h3>Website + Brand Kit</h3>
-                            <div class="pv"><span class="n">₦150,000</span><span class="u">$150</span> <small>/
-                                    project</small></div>
+                        <div class="pc rv" style="background:#111111;color:#ffffff"><span class="pop" style="background:#D44001">FULL IDENTITY</span><span class="no" style="color:#D44001">02</span>
+                            <h3>Brand Standard</h3>
+                            <div class="pv"><span class="n">₦120,000</span><span class="u">$80</span> <small>/ project</small></div>
+                            <p class="pc-meta">3 revisions · 10–14 working days</p>
                             <ol>
-                                <li>Website of up to 5 pages, mobile-friendly</li>
-                                <li>Logo, colours and fonts included</li>
-                                <li>Brand sheet and profile kit</li>
-                                <li>Help getting it live</li>
-                                <li>Domain and hosting at cost</li>
-                            </ol><a class="btn o"
-                                href="./Contact.dc.html?service=Web%20Design%20and%20Development">Select this plan</a>
+                                <li>Logo (3 concepts) + full logo set</li>
+                                <li>Light, dark &amp; one-colour marks</li>
+                                <li>8-page brand guidelines document</li>
+                                <li>3 social media templates + business card</li>
+                                <li>PNG, SVG and PDF deliverables</li>
+                            </ol><a class="btn o" href="./Contact.dc.html?service=Brand%20Identity">Select Brand Standard</a>
+                        </div>
+                        <div class="pc rv" style="background:#ffffff;border:2px solid #111111"><span class="no">03</span>
+                            <h3>Brand Complete</h3>
+                            <div class="pv"><span class="n">₦250,000</span><span class="u">$165</span> <small>/ project</small></div>
+                            <p class="pc-meta">3 revisions + 30-day support · 3–5 weeks</p>
+                            <ol>
+                                <li>Brand positioning &amp; voice session</li>
+                                <li>Logo (3 concepts) + 15+ page guidelines</li>
+                                <li>8 social templates, card &amp; letterhead</li>
+                                <li>Simple pitch deck template</li>
+                                <li>Packaging or merch mockups</li>
+                            </ol><a class="btn k" href="./Contact.dc.html?service=Brand%20Identity">Select Brand Complete</a>
+                        </div>
+                    </div>
+                    <p class="rv" style="margin-top:20px;font-size:14px;color:rgba(17,17,17,.65)">Brand copy &amp; messaging guidance included. Excludes photography, printing costs, and trademark registration.</p>
+                </div>
+            </section>
+            <section class="g">
+                <div class="c" style="padding-top:100px;padding-bottom:100px">
+                    <p id="web-plans" style="font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#D44001;margin-bottom:10px" class="rv">02 · Websites</p>
+                    <h2 class="d rv" style="font-size:clamp(34px,4.6vw,64px);margin-bottom:14px">Web <span class="hl">packages.</span></h2>
+                    <p class="rv" style="margin-bottom:36px;max-width:680px;font-size:17px;line-height:1.6;color:rgba(255,255,255,.76)">Built to fit your project — custom-coded for speed and control, or on WordPress when you want to edit it yourself. Website copywriting is included in every plan.</p>
+                    <div class="grid4">
+                        <div class="pc rv" style="background:#F2EEE9;color:#111111"><span class="no">01</span>
+                            <h3>Website Basic</h3>
+                            <div class="pv"><span class="n">₦120,000</span><span class="u">$80</span> <small>/ project</small></div>
+                            <p class="pc-meta">2 revisions · 7–10 working days</p>
+                            <ol>
+                                <li>Up to 5 pages, mobile-friendly</li>
+                                <li>Copywriting &amp; basic on-page SEO included</li>
+                                <li>Contact form &amp; WhatsApp button</li>
+                                <li>Domain &amp; hosting at cost + launch help</li>
+                            </ol><a class="btn k" href="./Contact.dc.html?service=Web%20Design%20and%20Development">Select Website Basic</a>
+                        </div>
+                        <div class="pc rv" style="background:#D44001;color:#ffffff"><span class="pop" style="background:#111111">MOST POPULAR</span><span class="no" style="color:#ffffff">02</span>
+                            <h3>Website + Brand Kit</h3>
+                            <div class="pv"><span class="n"><s>₦200,000</s> ₦150,000</span><span class="u"><s>$135</s> $100</span> <small>/ offer</small></div>
+                            <p class="pc-meta" style="color:rgba(255,255,255,.88)">2 revisions · 10–14 working days</p>
+                            <ol>
+                                <li>Everything in Website Basic + copywriting</li>
+                                <li>SEO optimization included</li>
+                                <li>Logo, colours, fonts, brand sheet &amp; profile kit</li>
+                                <li>Hosting with free .com.ng domain*</li>
+                            </ol><a class="btn k" href="./Contact.dc.html?service=Web%20Design%20and%20Development">Select Website + Brand Kit</a>
+                        </div>
+                        <div class="pc rv" style="background:#F2EEE9;color:#111111"><span class="no">03</span>
+                            <h3>Business Website</h3>
+                            <div class="pv"><span class="n">₦320,000</span><span class="u">$215</span> <small>/ project</small></div>
+                            <p class="pc-meta">3 revisions · 3–4 weeks</p>
+                            <ol>
+                                <li>Up to 10 pages (custom-coded or WordPress)</li>
+                                <li>Copywriting, blog &amp; speed optimization</li>
+                                <li>Analytics, Search Console &amp; SEO setup</li>
+                                <li>Hosting with free .com.ng domain*</li>
+                            </ol><a class="btn k" href="./Contact.dc.html?service=Web%20Design%20and%20Development">Select Business Website</a>
+                        </div>
+                        <div class="pc rv" style="background:#F2EEE9;color:#111111"><span class="no">04</span>
+                            <h3>Online Store</h3>
+                            <div class="pv"><small>From </small><span class="n">₦500,000</span><span class="u">$335</span></div>
+                            <p class="pc-meta">Quoted after brief · 4–8 weeks</p>
+                            <ol>
+                                <li>Product pages, cart &amp; checkout</li>
+                                <li>Payment gateway &amp; order emails</li>
+                                <li>Copywriting &amp; mobile shopping flow</li>
+                                <li>Final quote based on feature scope</li>
+                            </ol><a class="btn k" href="./Contact.dc.html?service=Web%20Design%20and%20Development">Request store quote</a>
+                        </div>
+                    </div>
+                    <p class="rv" style="margin-top:24px;font-size:14px;color:rgba(255,255,255,.68)">*Other domains, like .com, cost extra. Custom web &amp; mobile apps start from <span class="n">₦600,000</span><span class="u">$400</span> after a free short brief.</p>
+                </div>
+            </section>
+            <section>
+                <div class="c" style="padding-top:100px;padding-bottom:100px">
+                    <p style="font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#D44001;margin-bottom:10px" class="rv">03 · Startup Packages</p>
+                    <h2 class="d rv" style="font-size:clamp(34px,4.6vw,64px);margin-bottom:14px">Built for <span class="hl">founders.</span></h2>
+                    <p class="rv" style="margin-bottom:36px;max-width:640px;font-size:17px;line-height:1.6;color:rgba(17,17,17,.74)">Speed and certainty — get from idea to live product and first users without hiring a full team.</p>
+                    <div class="grid3">
+                        <div class="pc rv" style="background:#ffffff;border:2px solid #111111"><span class="no">01</span>
+                            <h3>Startup Launch</h3>
+                            <div class="pv"><span class="n">₦350,000</span><span class="u">$235</span> <small>/ project</small></div>
+                            <p class="pc-meta">3 revisions · 3–4 weeks</p>
+                            <ol>
+                                <li>Brand Standard identity + guidelines</li>
+                                <li>Custom-coded 5-section landing page + copy</li>
+                                <li>Waitlist / lead capture &amp; analytics</li>
+                                <li>Hosting, domain setup &amp; pitch deck template</li>
+                            </ol><a class="btn k" href="./Contact.dc.html?service=Startup%20Launch">Select Startup Launch</a>
+                        </div>
+                        <div class="pc rv" style="background:#111111;color:#ffffff"><span class="pop" style="background:#D44001">FULL MVP</span><span class="no" style="color:#D44001">02</span>
+                            <h3>Startup MVP</h3>
+                            <div class="pv"><small>From </small><span class="n">₦900,000</span><span class="u">$600</span></div>
+                            <p class="pc-meta">50% deposit · 6–10 weeks</p>
+                            <ol>
+                                <li>Product discovery &amp; user flows</li>
+                                <li>UI design (up to 20 screens)</li>
+                                <li>Web/mobile MVP (up to 5 core features)</li>
+                                <li>Admin dashboard, deploy &amp; 30-day fixes</li>
+                            </ol><a class="btn o" href="./Contact.dc.html?service=Startup%20MVP">Discuss Startup MVP</a>
+                        </div>
+                        <div class="pc rv" style="background:#ffffff;border:2px solid #111111"><span class="no">03</span>
+                            <h3>Startup Partner</h3>
+                            <div class="pv"><span class="n">₦150,000</span><span class="u">$100</span> <small>/ month</small></div>
+                            <p class="pc-meta">Minimum 3 months</p>
+                            <ol>
+                                <li>Up to 20 hours/mo design &amp; dev</li>
+                                <li>Monthly product roadmap review</li>
+                                <li>Priority replies &amp; ongoing iteration</li>
+                            </ol><a class="btn k" href="./Contact.dc.html?service=Startup%20Partner">Select Startup Partner</a>
+                        </div>
+                    </div>
+
+                    <p style="font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#D44001;margin:80px 0 10px" class="rv">04 · UI/UX Design (Design Only)</p>
+                    <h2 class="d rv" style="font-size:clamp(34px,4.6vw,64px);margin-bottom:40px">Product <span class="hl">UI/UX.</span></h2>
+                    <div class="grid3">
+                        <div class="pc rv" style="background:#ffffff;border:2px solid #111111"><span class="no">01</span>
+                            <h3>UI Starter</h3>
+                            <div class="pv"><span class="n">₦80,000</span><span class="u">$55</span> <small>/ project</small></div>
+                            <ol>
+                                <li>Up to 8 screens designed in Figma</li>
+                                <li>2 revision rounds</li>
+                            </ol><a class="btn k" href="./Contact.dc.html?service=UI%2FUX%20Design">Select UI Starter</a>
+                        </div>
+                        <div class="pc rv" style="background:#ffffff;border:2px solid #111111"><span class="no">02</span>
+                            <h3>UI Standard</h3>
+                            <div class="pv"><span class="n">₦150,000</span><span class="u">$100</span> <small>/ project</small></div>
+                            <ol>
+                                <li>Up to 20 screens + clickable prototype</li>
+                                <li>Basic design system (colours, type, UI)</li>
+                                <li>3 revision rounds</li>
+                            </ol><a class="btn o" href="./Contact.dc.html?service=UI%2FUX%20Design">Select UI Standard</a>
+                        </div>
+                        <div class="pc rv" style="background:#ffffff;border:2px solid #111111"><span class="no">03</span>
+                            <h3>UI Product</h3>
+                            <div class="pv"><span class="n">₦300,000</span><span class="u">$200</span> <small>/ project</small></div>
+                            <ol>
+                                <li>Up to 40 screens &amp; user flows</li>
+                                <li>Full design system &amp; dev hand-off</li>
+                                <li>3 revision rounds</li>
+                            </ol><a class="btn k" href="./Contact.dc.html?service=UI%2FUX%20Design">Select UI Product</a>
                         </div>
                     </div>
                 </div>
             </section>
             <section class="g">
                 <div class="c" style="padding-top:100px;padding-bottom:100px">
-                    <h2 class="d rv" style="font-size:clamp(34px,4.6vw,64px);margin-bottom:40px">Social media <span
-                            class="hl">design.</span></h2>
+                    <p style="font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#D44001;margin-bottom:10px" class="rv">05 · Monthly Care &amp; Social</p>
+                    <h2 class="d rv" style="font-size:clamp(34px,4.6vw,64px);margin-bottom:40px">Social media <span class="hl">design.</span></h2>
                     <div class="grid3">
                         <div class="pc rv" style="background:#F2EEE9;color:#111111"><span class="no">01</span>
                             <h3>Starter</h3>
-                            <div class="pv"><span class="n">₦20,000</span><span class="u">$20</span> <small>/
-                                    month</small></div>
+                            <div class="pv"><span class="n"><s>₦25,000</s> ₦20,000</span><span class="u"><s>$17</s> $14</span> <small>/ month</small></div>
                             <ol>
                                 <li>4 designs</li>
                                 <li>2 revisions each</li>
                                 <li>Captions included</li>
                                 <li>HD files</li>
-                            </ol><a class="btn k" href="./Contact.dc.html?service=Social%20Media%20Design">Select this
-                                plan</a>
+                            </ol><a class="btn k" href="./Contact.dc.html?service=Social%20Media%20Design">Select Starter</a>
                         </div>
-                        <div class="pc rv" style="background:#D44001;color:#ffffff"><span class="pop">MOST
-                                POPULAR</span><span class="no" style="color:#ffffff">02</span>
+                        <div class="pc rv" style="background:#D44001;color:#ffffff"><span class="pop">MOST POPULAR</span><span class="no" style="color:#ffffff">02</span>
                             <h3>Growth</h3>
-                            <div class="pv"><span class="n">₦36,000</span><span class="u">$35</span> <small>/
-                                    month</small></div>
+                            <div class="pv"><span class="n"><s>₦45,000</s> ₦36,000</span><span class="u"><s>$30</s> $24</span> <small>/ month</small></div>
                             <ol>
                                 <li>8 designs</li>
                                 <li>2 revisions each</li>
                                 <li>Captions included</li>
                                 <li>HD and source files</li>
-                            </ol><a class="btn k" href="./Contact.dc.html?service=Social%20Media%20Design">Select this
-                                plan</a>
+                            </ol><a class="btn k" href="./Contact.dc.html?service=Social%20Media%20Design">Select Growth</a>
                         </div>
                         <div class="pc rv" style="background:#F2EEE9;color:#111111"><span class="no">03</span>
                             <h3>Pro</h3>
-                            <div class="pv"><span class="n">₦50,000</span><span class="u">$50</span> <small>/
-                                    month</small></div>
+                            <div class="pv"><span class="n"><s>₦65,000</s> ₦50,000</span><span class="u"><s>$45</s> $34</span> <small>/ month</small></div>
                             <ol>
                                 <li>12 designs</li>
                                 <li>3 revisions each</li>
                                 <li>Captions included</li>
-                                <li>HD and source files</li>
-                                <li>Priority turnaround</li>
-                            </ol><a class="btn k" href="./Contact.dc.html?service=Social%20Media%20Design">Select this
-                                plan</a>
+                                <li>HD and source files + priority</li>
+                            </ol><a class="btn k" href="./Contact.dc.html?service=Social%20Media%20Design">Select Pro</a>
                         </div>
                     </div>
-                    <p class="rv" style="margin-top:32px;font-size:20px;font-weight:500">Single design: <b><span
-                                class="n">₦6,000</span><span class="u">$6</span></b>.</p>
+                    <p class="rv" style="margin-top:26px;font-size:18px;font-weight:500">Single design: <b><span class="n"><s>₦8,000</s> ₦6,000</span><span class="u"><s>$5</s> $4</span></b> (carousels count as 2 designs). Excludes photography, video, ad spend &amp; posting.</p>
+
+                    <h2 class="d rv" style="font-size:clamp(34px,4.6vw,64px);margin:72px 0 36px">Website &amp; app <span class="hl">care.</span></h2>
+                    <div class="grid3">
+                        <div class="pc rv" style="background:#F2EEE9;color:#111111"><span class="no">01</span>
+                            <h3>Care Basic</h3>
+                            <div class="pv"><span class="n">₦15,000</span><span class="u">$10</span> <small>/ month</small></div>
+                            <ol>
+                                <li>Backups, updates (WordPress &amp; custom code)</li>
+                                <li>Security check &amp; uptime monitor</li>
+                                <li>1 small edit per month</li>
+                            </ol><a class="btn k" href="./Contact.dc.html?service=Website%20Maintenance">Select Care Basic</a>
+                        </div>
+                        <div class="pc rv" style="background:#F2EEE9;color:#111111"><span class="no">02</span>
+                            <h3>Care Standard</h3>
+                            <div class="pv"><span class="n">₦30,000</span><span class="u">$20</span> <small>/ month</small></div>
+                            <ol>
+                                <li>Everything in Care Basic</li>
+                                <li>Speed check &amp; monthly report</li>
+                                <li>3 hours of edits + priority replies</li>
+                            </ol><a class="btn o" href="./Contact.dc.html?service=Website%20Maintenance">Select Care Standard</a>
+                        </div>
+                        <div class="pc rv" style="background:#F2EEE9;color:#111111"><span class="no">03</span>
+                            <h3>Care Pro</h3>
+                            <div class="pv"><span class="n">₦60,000</span><span class="u">$40</span> <small>/ month</small></div>
+                            <ol>
+                                <li>Everything in Care Standard</li>
+                                <li>8 hours of edits &amp; content updates</li>
+                                <li>SEO health check + 24h reply SLA</li>
+                            </ol><a class="btn k" href="./Contact.dc.html?service=Website%20Maintenance">Select Care Pro</a>
+                        </div>
+                    </div>
+                    <p class="rv" style="margin-top:20px;font-size:14px;color:rgba(255,255,255,.65)">Maintenance is billed monthly in advance. Unused hours do not roll over.</p>
                 </div>
             </section>
             <section>
-                <div class="c" style="padding-top:100px;padding-bottom:60px;text-align:center">
-                    <h2 class="d rv" style="font-size:clamp(36px,5vw,72px)">Not sure which <span class="hl">plan?</span>
-                    </h2>
-                    <p class="rv" style="margin:24px auto 36px;max-width:520px;font-size:21px;line-height:1.55">Tell us
-                        what you’re building and we’ll point you to the right one.</p>
+                <div class="c" style="padding-top:100px;padding-bottom:60px">
+                    <p style="font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#D44001;margin-bottom:10px" class="rv">06 · Add-ons &amp; Terms</p>
+                    <h2 class="d rv" style="font-size:clamp(34px,4.6vw,64px)">Add-ons &amp; <span class="hl">referrals.</span></h2>
+                    <div class="addon-grid rv">
+                        <div class="addon-row"><span>Extra website page</span><b><span class="n">₦15,000</span><span class="u">$10</span></b></div>
+                        <div class="addon-row"><span>Extra revision round</span><b><span class="n">₦10,000</span><span class="u">$7</span></b></div>
+                        <div class="addon-row"><span>Extra logo concept</span><b><span class="n">₦15,000</span><span class="u">$10</span></b></div>
+                        <div class="addon-row"><span>Logo animation</span><b><span class="n">₦40,000</span><span class="u">$27</span></b></div>
+                        <div class="addon-row"><span>Copywriting</span><b>Included in plans</b></div>
+                        <div class="addon-row"><span>Rush delivery (half usual time)</span><b>+30%</b></div>
+                    </div>
+                    <div style="margin-top:40px;padding:30px 32px;background:#ffffff;border:2px solid #111111;border-radius:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px" class="rv">
+                        <div>
+                            <h3 class="d" style="font-size:22px;margin-bottom:8px">Referral bonus</h3>
+                            <p style="font-size:15px;line-height:1.6;color:rgba(17,17,17,.75)">Earn 10% of a referred client’s first project (min. ₦3,000, up to 3 referrals), paid after full payment. Your referral gets a free one-page brand sheet.</p>
+                        </div>
+                        <div>
+                            <h3 class="d" style="font-size:22px;margin-bottom:8px">Payment &amp; ownership</h3>
+                            <p style="font-size:15px;line-height:1.6;color:rgba(17,17,17,.75)">50% deposit to start after written scope, 50% before final handover or launch. Domains/hosting are registered in your name, and full rights transfer on final payment.</p>
+                        </div>
+                    </div>
+
+                    <div style="margin-top:72px;text-align:center">
+                        <h2 class="d rv" style="font-size:clamp(36px,5vw,72px)">Not sure which <span class="hl">plan?</span></h2>
+                        <p class="rv" style="margin:24px auto 36px;max-width:520px;font-size:21px;line-height:1.55">Tell us what you’re building and we’ll point you to the right one.</p>
                     <div class="footer-pill-row" style="justify-content:center">
                         <a class="footer-pill is-primary" href="./Contact.dc.html">Send us a Message <svg class="cs-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></a>
                         <a class="footer-pill" href="https://wa.me/2349161826203" target="_blank" rel="noopener">WhatsApp Chat <svg class="cs-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></a>
                         <a class="footer-pill" href="tel:+2349161826203">Call 0916 182 6203 <svg class="cs-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></a>
                         <a class="footer-pill" href="https://instagram.com/creativesparx.studio" target="_blank" rel="noopener">Instagram <svg class="cs-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></a>
                     </div>
+                    </div>
+                </div>
+                <div class="c" style="text-align:center">
                     <div
                         style="margin-top:64px;border-top:1px solid rgba(17,17,17,0.35);padding:24px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;font-size:16px;font-weight:500;text-align:left">
                         <span style="letter-spacing:2px">BRAND / UI-UX / WEB / DEV</span>
-                        <nav class="footer-nav" aria-label="Footer navigation"><a href="./Index.html">Home</a><a
-                                href="./Web.dc.html">Web</a><a href="./Branding.dc.html">Branding</a><a
+                        <nav class="footer-nav" aria-label="Footer navigation"><a href="./Index.html">Home</a><a href="./Work.dc.html">Work</a><a href="./About.dc.html">About</a><a
                                 href="./Pricing.dc.html">Pricing</a><a href="./Contact.dc.html">Contact</a></nav><span>©
                             2026 Creative Sparx Studio</span>
                     </div>

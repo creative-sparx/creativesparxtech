@@ -75,9 +75,9 @@
                 }
 
                 .g {
-                    background-color: #111111;
+                    background-color: #000000;
                     color: #ffffff;
-                    background-image: linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+                    background-image: linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
                     background-size: 120px 120px
                 }
 
@@ -758,172 +758,430 @@
                     isolation: isolate
                 }
 
-                /* ── Editorial hero layout ───────────────────── */
+                /* ── Centered top-studio hero (Agero symmetry + Landin dark depth) ── */
                 .hero {
                     display: flex;
                     flex-direction: column;
-                    padding: 0 0 0;
-                    min-height: 100svh;
-                    justify-content: space-between
+                    padding: 0;
+                    min-height: calc(100svh - 96px);
+                    justify-content: space-between;
+                    align-items: center
                 }
 
                 .hero-main {
-                    padding-top: clamp(32px, 6vh, 80px);
+                    width: 100%;
+                    margin: auto 0;
+                    padding: clamp(24px, 4.5vh, 48px) 0 clamp(20px, 3.5vh, 36px);
                     display: flex;
                     flex-direction: column;
+                    align-items: center;
+                    text-align: center;
                     gap: 0
                 }
 
-                .hero-top-row {
-                    display: flex;
+                .hero-badge {
+                    display: inline-flex;
                     align-items: center;
-                    justify-content: space-between;
-                    gap: 16px;
-                    margin-bottom: clamp(28px, 4.5vw, 60px)
+                    gap: 10px;
+                    align-self: center;
+                    padding: 5px 14px 5px 6px;
+                    border: 1px solid rgba(255, 255, 255, .14);
+                    border-radius: 999px;
+                    background: rgba(255, 255, 255, .04);
+                    backdrop-filter: blur(10px);
+                    -webkit-backdrop-filter: blur(10px);
+                    font: 500 12.5px/1 Inter, sans-serif;
+                    color: rgba(255, 255, 255, .82);
+                    margin-bottom: clamp(20px, 3.2vh, 34px)
                 }
 
-                .hero-eyebrow {
-                    font: 600 clamp(11px, 1vw, 14px)/1 Inter, sans-serif;
-                    letter-spacing: .18em;
-                    text-transform: uppercase;
-                    color: rgba(255,255,255,.54);
-                    display: flex;
+                .hero-badge-tag {
+                    display: inline-flex;
                     align-items: center;
-                    gap: .6em
-                }
-
-                .hero-eyebrow-sep {
-                    color: rgba(255,255,255,.24)
-                }
-
-                .hero-est {
-                    font: 600 clamp(10px, .9vw, 12px)/1 Inter, sans-serif;
-                    letter-spacing: .14em;
-                    text-transform: uppercase;
-                    color: rgba(255,255,255,.32);
-                    padding: 6px 12px;
-                    border: 1px solid rgba(255,255,255,.18);
-                    border-radius: 999px
+                    gap: 6px;
+                    padding: 5px 10px;
+                    border-radius: 999px;
+                    background: #D44001;
+                    color: #fff;
+                    font: 700 10px/1 Inter, sans-serif;
+                    letter-spacing: .1em;
+                    text-transform: uppercase
                 }
 
                 .hero-headline {
-                    font-size: clamp(60px, 11.5vw, 168px);
-                    line-height: .86;
-                    letter-spacing: -.04em;
-                    max-width: none;
+                    font-size: clamp(42px, 6.8vw, 104px);
+                    font-weight: 800;
+                    line-height: 1.08;
+                    letter-spacing: -.045em;
+                    max-width: 1120px;
+                    margin: 0 auto;
+                    text-align: center;
                     display: block
                 }
 
-                @media(max-width:760px) {
-                    .hero-headline {
-                        line-height: .88
-                    }
-                }
-
-                .hl.hero-hl-block {
+                .hero-word-mask {
                     display: inline-block;
-                    border-radius: .15em;
-                    padding: .04em .22em .08em;
-                    line-height: inherit
+                    overflow: hidden;
+                    vertical-align: bottom;
+                    padding: .04em 0 .1em;
+                    margin: -.04em 0 -.1em
                 }
 
-                .hero-headline-last {
-                    display: block;
-                    padding-left: .08em
+                .hero-word {
+                    display: inline-block;
+                    will-change: transform, opacity
                 }
 
-                .hero-foot-row {
-                    display: flex;
-                    align-items: flex-end;
-                    justify-content: space-between;
-                    gap: clamp(24px, 4vw, 64px);
-                    padding: clamp(32px, 5vh, 72px) 0 clamp(40px, 7vh, 96px)
+                .hero-headline .hero-muted {
+                    color: rgba(255, 255, 255, .44)
+                }
+
+                .hero-headline .hero-accent-word {
+                    color: #D44001
+                }
+
+                .hero-inline-shot {
+                    display: inline-flex;
+                    vertical-align: middle;
+                    width: clamp(58px, 7.2vw, 108px);
+                    height: clamp(38px, 4.5vw, 66px);
+                    margin: -.1em .12em 0;
+                    border-radius: 999px;
+                    overflow: hidden;
+                    border: 1.5px solid rgba(255, 255, 255, .28);
+                    background: #0d0d0d;
+                    box-shadow: 0 12px 30px rgba(0, 0, 0, .6);
+                    transition: transform .38s cubic-bezier(.16, 1, .3, 1), border-color .28s ease
+                }
+
+                .hero-inline-shot img {
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
+                    display: block
+                }
+
+                .hero-inline-shot:hover {
+                    transform: scale(1.09) rotate(-2deg);
+                    border-color: #D44001
                 }
 
                 .hero-descriptor {
-                    max-width: 400px;
-                    font-size: clamp(14px, 1.2vw, 17px);
-                    line-height: 1.65;
-                    color: rgba(255,255,255,.66)
+                    max-width: 560px;
+                    margin: clamp(20px, 3vh, 30px) auto 0;
+                    font-size: clamp(16px, 1.35vw, 19px);
+                    line-height: 1.62;
+                    text-align: center;
+                    color: rgba(255, 255, 255, .68)
                 }
 
                 .hero-cta-row {
                     display: flex;
-                    flex-direction: column;
-                    align-items: flex-end;
-                    gap: 10px;
-                    flex-shrink: 0
+                    align-items: center;
+                    justify-content: center;
+                    flex-wrap: wrap;
+                    gap: 14px;
+                    margin-top: clamp(24px, 3.4vh, 32px)
                 }
 
-                .hero-link {
-                    font: 600 clamp(15px, 1.3vw, 18px)/1 Inter, sans-serif;
-                    color: #fff;
-                    text-decoration: none;
+                .w .hero-btn-light,
+                .hero-btn-light {
                     display: inline-flex;
                     align-items: center;
-                    gap: .4em;
-                    padding: 12px 0;
-                    border-bottom: 1px solid rgba(255,255,255,.24);
-                    transition: border-color .22s, opacity .22s
+                    gap: 8px;
+                    background: #ffffff;
+                    color: #111111;
+                    padding: 15px 26px;
+                    font-size: 15px;
+                    font-weight: 600;
+                    box-shadow: 0 10px 28px rgba(0, 0, 0, .4)
                 }
 
-                .hero-link:hover {
-                    border-color: #fff;
-                    opacity: 1
+                .w .hero-btn-light:hover,
+                .hero-btn-light:hover {
+                    background: #F2EEE9;
+                    color: #111111
                 }
 
-                .hero-link-secondary {
-                    color: rgba(255,255,255,.58);
+                .w .hero-btn-glass,
+                .hero-btn-glass {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 8px;
+                    background: rgba(255, 255, 255, .06);
+                    color: #ffffff;
+                    border: 1px solid rgba(255, 255, 255, .16);
+                    backdrop-filter: blur(10px);
+                    -webkit-backdrop-filter: blur(10px);
+                    padding: 15px 24px;
+                    font-size: 15px;
                     font-weight: 500
                 }
 
-                .hero-link-secondary:hover {
-                    color: #fff
+                .w .hero-btn-glass:hover,
+                .hero-btn-glass:hover {
+                    background: rgba(255, 255, 255, .12);
+                    border-color: rgba(255, 255, 255, .3);
+                    color: #ffffff
+                }
+
+                .showreel-section {
+                    position: relative;
+                    z-index: 2
+                }
+
+                /* ── Crossed Agero-style dual-ribbon marquee ── */
+                .crossed-marquee-band {
+                    position: relative;
+                    z-index: 2;
+                    background: #F2EEE9;
+                    border-radius: 28px 28px 0 0;
+                    margin-top: -28px;
+                    box-shadow: 0 -24px 64px rgba(0, 0, 0, .28);
+                    padding: clamp(32px, 4.5vw, 60px) 0;
+                    overflow: hidden
+                }
+
+                .crossed-marquee-stage {
+                    position: relative;
+                    display: grid;
+                    place-items: center;
+                    min-height: clamp(168px, 19vw, 250px)
+                }
+
+                .crossed-ribbon {
+                    grid-area: 1 / 1;
+                    width: 118%;
+                    margin-left: -9%;
+                    overflow: hidden;
+                    padding: clamp(18px, 2vw, 26px) 0;
+                    box-shadow: 0 18px 42px rgba(0, 0, 0, .15)
+                }
+
+                .crossed-ribbon--dark {
+                    background: #0b0b0b;
+                    color: #ffffff;
+                    transform: rotate(-6deg);
+                    z-index: 1
+                }
+
+                .crossed-ribbon--orange {
+                    background: #D44001;
+                    color: #ffffff;
+                    transform: rotate(6deg);
+                    z-index: 2
+                }
+
+                .crossed-track {
+                    display: flex;
+                    align-items: center;
+                    width: max-content;
+                    animation: crossed-scroll-left 32s linear infinite
+                }
+
+                .crossed-ribbon--orange .crossed-track {
+                    animation: crossed-scroll-right 30s linear infinite
+                }
+
+                .crossed-track span {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: clamp(20px, 2.4vw, 32px);
+                    padding-right: clamp(20px, 2.4vw, 32px);
+                    white-space: nowrap;
+                    font: 600 clamp(20px, 2.25vw, 30px)/1.1 Poppins, sans-serif;
+                    letter-spacing: -.02em
+                }
+
+                .crossed-sep {
+                    display: inline-block;
+                    font-size: .82em;
+                    opacity: .72
+                }
+
+                @keyframes crossed-scroll-left {
+                    from {
+                        transform: translate3d(0, 0, 0)
+                    }
+
+                    to {
+                        transform: translate3d(-50%, 0, 0)
+                    }
+                }
+
+                @keyframes crossed-scroll-right {
+                    from {
+                        transform: translate3d(-50%, 0, 0)
+                    }
+
+                    to {
+                        transform: translate3d(0, 0, 0)
+                    }
+                }
+
+                .studio-overlap-section {
+                    margin-top: 0 !important;
+                    border-radius: 0 !important;
+                    box-shadow: none !important;
+                    background: #F2EEE9
+                }
+
+                /* Landin-style crosshair preview frame */
+                .hero-crosshair-wrap {
+                    position: relative;
+                    justify-self: end;
+                    width: min(100%, 380px);
+                    padding: 10px
+                }
+
+                .hero-crosshair-wrap::before,
+                .hero-crosshair-wrap::after {
+                    content: "";
+                    position: absolute;
+                    pointer-events: none;
+                    background: rgba(255, 255, 255, .14)
+                }
+
+                .hero-crosshair-wrap::before {
+                    left: -34px;
+                    right: -12px;
+                    top: 10px;
+                    height: 1px
+                }
+
+                .hero-crosshair-wrap::after {
+                    top: -34px;
+                    bottom: -12px;
+                    left: 10px;
+                    width: 1px
+                }
+
+                .hero-reel-frame {
+                    position: relative;
+                    display: block;
+                    border: 1px solid rgba(255, 255, 255, .16);
+                    border-radius: 14px;
+                    overflow: hidden;
+                    background: #080808;
+                    aspect-ratio: 16 / 10;
+                    box-shadow: 0 24px 60px rgba(0, 0, 0, .72);
+                    transition: border-color .3s ease, transform .38s cubic-bezier(.16, 1, .3, 1)
+                }
+
+                .hero-reel-frame:hover {
+                    border-color: rgba(212, 64, 1, .65);
+                    transform: translateY(-4px)
+                }
+
+                .hero-reel-frame img {
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
+                    display: block;
+                    transition: transform .7s cubic-bezier(.16, 1, .3, 1)
+                }
+
+                .hero-reel-frame:hover img {
+                    transform: scale(1.06)
+                }
+
+                .hero-reel-overlay {
+                    position: absolute;
+                    inset: 0;
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: space-between;
+                    padding: 14px;
+                    background: linear-gradient(180deg, rgba(0, 0, 0, .06) 0%, rgba(0, 0, 0, .78) 100%)
+                }
+
+                .hero-reel-play {
+                    align-self: flex-end;
+                    width: 38px;
+                    height: 38px;
+                    border-radius: 50%;
+                    display: grid;
+                    place-items: center;
+                    background: rgba(255, 255, 255, .94);
+                    color: #111111;
+                    box-shadow: 0 8px 20px rgba(0, 0, 0, .34);
+                    transition: transform .3s cubic-bezier(.16, 1, .3, 1), background-color .25s ease, color .25s ease
+                }
+
+                .hero-reel-frame:hover .hero-reel-play {
+                    transform: scale(1.1);
+                    background: #D44001;
+                    color: #ffffff
+                }
+
+                .hero-reel-label small {
+                    display: block;
+                    font: 600 10px/1.2 Inter, sans-serif;
+                    letter-spacing: .12em;
+                    text-transform: uppercase;
+                    color: #ff8e5c;
+                    margin-bottom: 3px
+                }
+
+                .hero-reel-label b {
+                    display: block;
+                    font: 700 15px/1.2 Poppins, sans-serif;
+                    color: #ffffff
                 }
 
                 @media(max-width:760px) {
                     .hero {
-                        min-height: 100svh
+                        min-height: calc(100svh - 76px)
                     }
 
                     .hero-main {
-                        padding-top: clamp(24px, 5vh, 48px)
+                        padding: 20px 0 18px
                     }
 
-                    .hero-top-row {
-                        margin-bottom: clamp(20px, 5vw, 40px)
+                    .hero-badge {
+                        margin-bottom: 18px;
+                        font-size: 12px
                     }
 
-                    .hero-est {
-                        display: none
+                    .hero-headline {
+                        font-size: clamp(34px, 9.4vw, 50px);
+                        line-height: 1.08
                     }
 
-                    .hero-foot-row {
-                        flex-direction: column;
-                        align-items: flex-start;
-                        gap: 20px;
-                        padding-bottom: clamp(28px, 6vh, 60px)
+                    .hero-inline-shot {
+                        width: clamp(46px, 12vw, 68px);
+                        height: clamp(30px, 7.5vw, 44px)
                     }
 
-                    .hero-cta-row {
-                        flex-direction: row;
-                        align-items: center
+                    .crossed-marquee-band {
+                        border-radius: 18px 18px 0 0;
+                        margin-top: -18px;
+                        padding: 24px 0
+                    }
+
+                    .crossed-marquee-stage {
+                        min-height: 124px
+                    }
+
+                    .crossed-ribbon--dark {
+                        transform: rotate(-3.8deg)
+                    }
+
+                    .crossed-ribbon--orange {
+                        transform: rotate(3.8deg)
+                    }
+
+                    .w .hero-btn-light,
+                    .hero-btn-light,
+                    .w .hero-btn-glass,
+                    .hero-btn-glass {
+                        padding: 13px 20px;
+                        font-size: 14px
                     }
 
                     .hero-br {
                         display: none
                     }
-                }
-
-                .hero:before {
-                    content: "";
-                    position: absolute;
-                    z-index: -1;
-                    inset: -18% -8%;
-                    pointer-events: none;
-                    opacity: .88;
-                    background: radial-gradient(ellipse 34% 28% at var(--hero-pointer-x, 76%) var(--hero-pointer-y, 34%), rgba(212, 64, 1, .32), rgba(212, 64, 1, .09) 48%, transparent 100%);
-                    transition: opacity .45s
                 }
 
                 .hero>* {
@@ -1015,6 +1273,10 @@
                 @media(prefers-reduced-motion:reduce) {
                     .hero:before {
                         display: none
+                    }
+
+                    .crossed-track {
+                        animation: none
                     }
 
                     .brand-letter.is-scrambling {
@@ -1306,24 +1568,20 @@
                             aria-label="Open navigation"
                             aria-controls="site-navigation"><span></span><span></span></button>
                         <nav class="nav-links" id="site-navigation" aria-label="Main navigation"><a
-                                href="#work">Work</a><a href="./Web.dc.html">Web</a><a
-                                href="./Branding.dc.html">Branding</a><a href="./Pricing.dc.html">Pricing</a><a
+                                href="#work">Work</a><a href="./About.dc.html">About</a><a href="./Pricing.dc.html">Pricing</a><a
                                 class="btn o" href="./Contact.dc.html">Book a call</a></nav>
                     </header>
                     <div class="hero hero-opening">
                         <div class="hero-main">
-
-                            <div class="hero-top-row a a1">
-                                <p class="hero-eyebrow">Brand &amp; web studio<span class="hero-eyebrow-sep" aria-hidden="true">—</span>Lagos, Nigeria</p>
-                                <span class="hero-est" aria-label="Established 2023">Est. 2023</span>
+                            <div class="hero-badge">
+                                <span class="hero-badge-tag">Available</span>
+                                <span>Brand &amp; Web Studio · Lagos, Nigeria</span>
                             </div>
-                            <h1 class="d hero-headline a a2">Good designs<br>make <span class="hl hero-hl-block">great</span><br><span class="hero-headline-last">business.</span></h1>
-                            <div class="hero-foot-row a a3">
-                                <p class="hero-descriptor">We design and develop for brands.<br class="hero-br">We make complex ideas plain and simple.</p>
-                                <div class="hero-cta-row">
-                                    <a class="hero-link" data-magnetic href="#work">See our work <svg class="cs-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></a>
-                                    <a class="hero-link hero-link-secondary" data-magnetic href="./Contact.dc.html">Start a project <svg class="cs-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
-                                </div>
+                            <h1 class="d hero-headline"><span class="hero-word-mask"><span class="hero-word">Good</span></span> <a class="hero-inline-shot" href="#case-misrahville" data-showreel-link aria-label="View Misrahville brand identity"><img src="./work/misrahville/Artboard%201345678.jpg" alt="" decoding="async"></a> <span class="hero-word-mask"><span class="hero-word">designs</span></span><br><span class="hero-word-mask"><span class="hero-word hero-muted">make</span></span> <a class="hero-inline-shot" href="#case-kova" data-showreel-link aria-label="View Kova fintech identity"><img src="./work/Kova/file_0000000086bc71f495c496a4165d1aa9.png" alt="" decoding="async"></a> <span class="hero-word-mask"><span class="hero-word hero-accent-word">great</span></span><br><span class="hero-word-mask"><span class="hero-word">business.</span></span></h1>
+                            <p class="hero-descriptor">We design and develop for brands.<br class="hero-br">We make complex ideas plain and simple.</p>
+                            <div class="hero-cta-row">
+                                <a class="btn hero-btn-light" data-magnetic href="./Contact.dc.html">Connect with us <svg class="cs-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+                                <a class="btn hero-btn-glass" data-magnetic href="./Pricing.dc.html">View plans <svg class="cs-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></a>
                             </div>
                         </div>
                         <div class="hero-bottom-bar">
@@ -1335,11 +1593,6 @@
                         </div>
                     </div>
                 </div>
-            </section>
-            <section class="g or" style="overflow:hidden" aria-label="Services">
-                <div class="mq"><span>BRAND IDENTITY ✦ UI/UX ✦ WEB DESIGN ✦ APP DEVELOPMENT ✦ MAINTENANCE ✦ SOCIAL
-                        DESIGN ✦ </span><span>BRAND IDENTITY ✦ UI/UX ✦ WEB DESIGN ✦ APP DEVELOPMENT ✦ MAINTENANCE ✦
-                        SOCIAL DESIGN ✦ </span></div>
             </section>
             <section class="showreel-section" data-showreel aria-label="Selected studio visuals">
                 <div class="showreel-stage" data-showreel-stage>
@@ -1354,25 +1607,29 @@
                     <img class="showreel-frame" src="./work/Kova/file_0000000066c071f4bffed33adaa6ab91.png" alt="Kova branded tote bag" data-project="Kova" data-category="Merchandise" data-href="#case-kova" loading="lazy" decoding="async">
                     <img class="showreel-frame" src="./work/misrahville/Artboard%2023345678WE.jpg" alt="Misrahville mobile app icon and digital touchpoint" data-project="Misrahville" data-category="Digital touchpoint" data-href="#case-misrahville" loading="lazy" decoding="async">
                 </div>
-                <div class="showreel-scrim" aria-hidden="true"></div>
-                <div class="c showreel-hud">
-                    <div class="showreel-top">
-                        <span class="showreel-badge"><span class="showreel-dot" aria-hidden="true"></span>Studio reel</span>
-                    </div>
-                    <div class="showreel-bottom">
-                        <div>
-                            <p class="showreel-meta-label" data-showreel-category>Brand identity</p>
-                            <h2 class="d showreel-title" data-showreel-title>Misrahville</h2>
+            </section>
+            <section class="crossed-marquee-band" aria-label="Services">
+                <div class="crossed-marquee-stage">
+                    <div class="crossed-ribbon crossed-ribbon--dark" aria-hidden="true">
+                        <div class="crossed-track">
+                            <span>App Development <i class="crossed-sep">✳</i> Product Design <i class="crossed-sep">✳</i> Maintenance <i class="crossed-sep">✳</i> Social Design <i class="crossed-sep">✳</i> Design Systems <i class="crossed-sep">✳</i></span>
+                            <span>App Development <i class="crossed-sep">✳</i> Product Design <i class="crossed-sep">✳</i> Maintenance <i class="crossed-sep">✳</i> Social Design <i class="crossed-sep">✳</i> Design Systems <i class="crossed-sep">✳</i></span>
+                            <span>App Development <i class="crossed-sep">✳</i> Product Design <i class="crossed-sep">✳</i> Maintenance <i class="crossed-sep">✳</i> Social Design <i class="crossed-sep">✳</i> Design Systems <i class="crossed-sep">✳</i></span>
+                            <span>App Development <i class="crossed-sep">✳</i> Product Design <i class="crossed-sep">✳</i> Maintenance <i class="crossed-sep">✳</i> Social Design <i class="crossed-sep">✳</i> Design Systems <i class="crossed-sep">✳</i></span>
                         </div>
-                        <div class="showreel-actions">
-                            <span class="showreel-counter" data-showreel-counter>01 / 10</span>
-                            <a class="showreel-link" data-showreel-link href="#case-misrahville">View case study <svg class="cs-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></a>
+                    </div>
+                    <div class="crossed-ribbon crossed-ribbon--orange">
+                        <div class="crossed-track">
+                            <span>Brand Identity <i class="crossed-sep">✳</i> Web Design <i class="crossed-sep">✳</i> UI/UX Design <i class="crossed-sep">✳</i> App Development <i class="crossed-sep">✳</i> Maintenance <i class="crossed-sep">✳</i></span>
+                            <span>Brand Identity <i class="crossed-sep">✳</i> Web Design <i class="crossed-sep">✳</i> UI/UX Design <i class="crossed-sep">✳</i> App Development <i class="crossed-sep">✳</i> Maintenance <i class="crossed-sep">✳</i></span>
+                            <span>Brand Identity <i class="crossed-sep">✳</i> Web Design <i class="crossed-sep">✳</i> UI/UX Design <i class="crossed-sep">✳</i> App Development <i class="crossed-sep">✳</i> Maintenance <i class="crossed-sep">✳</i></span>
+                            <span>Brand Identity <i class="crossed-sep">✳</i> Web Design <i class="crossed-sep">✳</i> UI/UX Design <i class="crossed-sep">✳</i> App Development <i class="crossed-sep">✳</i> Maintenance <i class="crossed-sep">✳</i></span>
                         </div>
                     </div>
                 </div>
             </section>
             <section class="studio-overlap-section">
-                <div class="c" style="padding-top:120px;padding-bottom:120px">
+                <div class="c" style="padding-top:clamp(56px,7vw,88px);padding-bottom:clamp(72px,9vw,112px)">
                     <div class="studio-row">
                         <div>
                             <p class="section-kicker rv">Why design matters</p>
@@ -1535,7 +1792,7 @@
                                 <li>Social media design</li>
                             </ul>
                             <p style="margin-top:18px;font-size:13px;font-weight:600;letter-spacing:.08em;color:#D44001;text-transform:uppercase">For founders &amp; early-stage brands</p>
-                            <a href="./Branding.dc.html" style="display:inline-flex;align-items:center;gap:8px;margin-top:18px;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px">Branding services <svg class="cs-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></a>
+                            <a href="./Pricing.dc.html#plans" style="display:inline-flex;align-items:center;gap:8px;margin-top:18px;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px">Branding services <svg class="cs-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></a>
                         </div>
                         <div class="rv" style="border-top:3px solid #D44001;padding-top:28px">
                             <div class="d" style="font-size:48px;color:#D44001;line-height:1">02</div>
@@ -1548,7 +1805,7 @@
                                 <li>Ongoing WordPress maintenance</li>
                             </ul>
                             <p style="margin-top:18px;font-size:13px;font-weight:600;letter-spacing:.08em;color:#D44001;text-transform:uppercase">For businesses ready to launch</p>
-                            <a href="./Web.dc.html" style="display:inline-flex;align-items:center;gap:8px;margin-top:18px;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px">Web services <svg class="cs-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></a>
+                            <a href="./Pricing.dc.html#web-plans" style="display:inline-flex;align-items:center;gap:8px;margin-top:18px;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px">Web services <svg class="cs-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></a>
                         </div>
                         <div class="rv" style="border-top:3px solid #D44001;padding-top:28px">
                             <div class="d" style="font-size:48px;color:#D44001;line-height:1">03</div>
@@ -1589,22 +1846,6 @@
                     </div>
                 </div>
             </section>
-            <section class="faq-section" id="faq" aria-labelledby="h-faq">
-                <div class="c" style="padding-top:110px;padding-bottom:110px">
-                    <div class="faq-head">
-                        <p class="section-kicker rv">FAQ</p>
-                        <h2 class="d rv" id="h-faq" style="font-size:clamp(38px,5.5vw,72px)">Questions, <span class="hl">answered.</span></h2>
-                    </div>
-                    <div class="faq">
-                        <details class="fq rv"><summary>Do you design and build?</summary><p>Yes. We design your brand and build the website or app ourselves, so nothing is lost between a designer and a developer.</p></details>
-                        <details class="fq rv"><summary>I already have a brand. Can you just build my website?</summary><p>Yes. We can build from your existing brand, or revamp it first if it isn’t working.</p></details>
-                        <details class="fq rv"><summary>Can I start with just the brand?</summary><p>Yes. Brand Starter covers a logo, colours, fonts, a brand sheet and a profile kit. You can add a website later.</p></details>
-                        <details class="fq rv"><summary>Do you work with clients outside Nigeria?</summary><p>Yes. Pricing is available in naira and dollars.</p></details>
-                        <details class="fq rv"><summary>What happens after launch?</summary><p>We can keep your site updated and working through maintenance, or hand it over.</p></details>
-                        <details class="fq rv"><summary>How can I reach you fastest?</summary><p>Message us on WhatsApp on +234 916 182 6203 and tell us what you are building.</p></details>
-                    </div>
-                </div>
-            </section>
             <section id="contact" class="g or">
                 <div class="c" style="padding-top:110px;padding-bottom:8px">
                     <p style="font-size:14px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.65);margin-bottom:20px" class="rv">Start a project</p>
@@ -1619,8 +1860,7 @@
                     </div>
                     <div style="margin-top:72px;border-top:1px solid rgba(255,255,255,0.5);padding-top:28px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;font-size:16px;font-weight:500">
                         <span style="letter-spacing:2px">LAGOS, NIGERIA · WORLDWIDE</span>
-                        <nav class="footer-nav" aria-label="Footer navigation"><a href="#top">Home</a><a
-                                href="./Web.dc.html">Web</a><a href="./Branding.dc.html">Branding</a><a
+                        <nav class="footer-nav" aria-label="Footer navigation"><a href="#top">Home</a><a href="./Work.dc.html">Work</a><a href="./About.dc.html">About</a><a
                                 href="./Pricing.dc.html">Pricing</a><a href="./Contact.dc.html">Contact</a></nav><span>&#169;
                             2026 Creative Sparx Studio</span>
                     </div>
