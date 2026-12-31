@@ -155,17 +155,16 @@
   };
   const progressBar = createScrollProgress();
 
-  /* ── GSAP + Lenis motion system ────────────────────────────────── */
-  if (!motionOff && hasGsap) {
-    gsap.registerPlugin(Flip, ScrollTrigger, SplitText);
-    document.documentElement.classList.add('motion-ready', 'gsap-motion-ready');
-
-    /* ── Lenis smooth scroll ──────────────────────────────────────── */
-    const lenis = new Lenis({
+  /* ── Lenis smooth scroll (resilient standalone + GSAP sync) ───── */
+  let lenis = null;
+  if (!motionOff && window.Lenis) {
+    lenis = new Lenis({
       autoRaf: false,
-      anchors: true,
-      duration: 1.12,
+      anchors: { offset: -20 },
+      duration: 1.25,
       smoothWheel: true,
+      wheelMultiplier: 0.92,
+      touchMultiplier: 1.15,
       syncTouch: false,
       stopInertiaOnNavigate: true,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t))
@@ -173,17 +172,31 @@
     window.creativeSparxLenis = lenis;
 
     lenis.on('scroll', (event) => {
-      ScrollTrigger.update();
+      if (window.ScrollTrigger) ScrollTrigger.update();
       if (updateNavScrollState) updateNavScrollState(event.scroll);
-      /* Update progress bar */
       if (progressBar) {
         const docHeight = document.documentElement.scrollHeight - window.innerHeight;
         const progress = docHeight > 0 ? event.scroll / docHeight : 0;
         progressBar.style.transform = `scaleX(${progress})`;
       }
     });
-    gsap.ticker.add((time) => lenis.raf(time * 1000));
-    gsap.ticker.lagSmoothing(0);
+
+    if (window.gsap) {
+      gsap.ticker.add((time) => lenis.raf(time * 1000));
+      gsap.ticker.lagSmoothing(0);
+    } else {
+      const rafLoop = (time) => {
+        lenis.raf(time);
+        window.requestAnimationFrame(rafLoop);
+      };
+      window.requestAnimationFrame(rafLoop);
+    }
+  }
+
+  /* ── GSAP + ScrollTrigger motion system ───────────────────────── */
+  if (!motionOff && hasGsap) {
+    gsap.registerPlugin(Flip, ScrollTrigger, SplitText);
+    document.documentElement.classList.add('motion-ready', 'gsap-motion-ready');
 
     const heroScrollCue = document.querySelector('.hero-scroll-cue');
     if (heroScrollCue) {

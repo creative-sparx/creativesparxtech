@@ -436,10 +436,9 @@ body.menu-open {
 
 /* ── Big bold footer wordmark (full-bleed edge-to-edge, responsive, zero bounce) ── */
 .footer-wordmark-wrap {
-  width: calc(100% + 2 * clamp(10px, 4.5vw, 72px));
-  margin-left: calc(-1 * clamp(10px, 4.5vw, 72px));
+  width: 100%;
   margin-top: clamp(18px, 2.5vw, 32px);
-  padding: 0 clamp(8px, 1.2vw, 18px) clamp(4px, 1vw, 12px);
+  padding: 0 0 clamp(6px, 1vw, 14px);
   box-sizing: border-box;
   overflow: hidden;
 }
@@ -453,8 +452,8 @@ body.menu-open {
   white-space: nowrap;
   font-family: Poppins, Inter, system-ui, sans-serif;
   font-weight: 800;
-  font-size: clamp(20px, 9.6vw, 196px);
-  line-height: .84;
+  font-size: clamp(22px, 8.7vw, 176px);
+  line-height: .86;
   letter-spacing: -.055em;
   text-transform: uppercase;
   user-select: text;
@@ -1097,9 +1096,27 @@ body.menu-open {
 
 @media(max-width:760px) {
   .showreel-section {
-    height: 100vh;
-    height: 100svh;
-    min-height: 480px
+    height: 74svh;
+    min-height: 400px
+  }
+
+  .footer-pill-row {
+    gap: 10px;
+    margin-top: 24px
+  }
+
+  .footer-pill {
+    min-height: 44px;
+    padding: 10px 18px;
+    font-size: 13.5px
+  }
+
+  .faq {
+    margin-top: 32px
+  }
+
+  .fq {
+    padding: 18px 0
   }
 }
 
@@ -1391,48 +1408,52 @@ body.menu-open {
 }
 
 @media(max-width:980px) {
+  .work-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px
+  }
 
+  .project-card,
   .project-card.project-wide,
   .project-card.project-compact {
-    grid-column: span 6;
-    min-height: 430px
+    grid-column: auto;
+    aspect-ratio: 4 / 4.25;
+    min-height: 0
   }
 
   .project-card.project-featured,
   .project-card.project-full {
-    grid-column: span 12;
-    min-height: 460px
+    grid-column: 1 / -1;
+    aspect-ratio: 16 / 10;
+    min-height: 0
   }
 }
 
-@media(max-width:640px) {
+@media(max-width:760px) {
   .work-grid {
-    grid-template-columns: 1fr
+    grid-template-columns: 1fr;
+    gap: 18px
   }
 
+  .project-card,
   .project-card.project-featured,
   .project-card.project-wide,
   .project-card.project-compact,
   .project-card.project-full {
     grid-column: 1;
-    min-height: 400px
-  }
-
-  .project-card.project-featured {
-    min-height: 430px
+    aspect-ratio: 4 / 3.8;
+    min-height: 0;
+    padding: 22px
   }
 
   .project-art,
-  .project-card:not(.project-featured) .project-art {
-    height: 59%
-  }
-
+  .project-card:not(.project-featured) .project-art,
   .project-card.project-featured .project-art {
-    height: 62%
+    height: 100%
   }
 
   .project-card .art-kova b {
-    font-size: 120px
+    font-size: clamp(64px, 24vw, 112px)
   }
 
   .project-card .art-kova span {
