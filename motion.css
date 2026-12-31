@@ -488,8 +488,6 @@ body.menu-open {
   transform: translateY(-0.04em) scale(1.06);
   color: #D44001;
 }
-  color: inherit;
-}
 
 .g.or .footer-letter,
 .g.or .footer-letter.is-alt {
