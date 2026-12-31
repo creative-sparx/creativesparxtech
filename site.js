@@ -682,13 +682,55 @@
 
   /* ── Form handler ──────────────────────────────────────────────── */
   document.querySelectorAll('.f').forEach((form) => {
+    let activeChannel = 'whatsapp';
+    form.querySelectorAll('[data-submit-channel]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeChannel = btn.dataset.submitChannel || 'whatsapp';
+      });
+    });
+
     form.addEventListener('submit', (event) => {
       event.preventDefault();
+      const channel = event.submitter?.dataset?.submitChannel || activeChannel || 'email';
       const values = new FormData(form);
-      const lines = [...values.entries()].map(([key, value]) => `${key}: ${value}`).join('\n');
-      const subject = encodeURIComponent(`Creative Sparx enquiry — ${values.get('service') || 'New project'}`);
+      const services = values.getAll('service').filter(Boolean);
+      const name = String(values.get('name') || '').trim();
+      const email = String(values.get('email') || '').trim();
+      const whatsapp = String(values.get('whatsapp') || '').trim();
+      const company = String(values.get('company') || '').trim();
+      const budget = String(values.get('budget') || '').trim();
+      const message = String(values.get('message') || '').trim();
+
+      const lines = [
+        `Name: ${name}`,
+        `Email: ${email}`,
+        whatsapp ? `WhatsApp: ${whatsapp}` : null,
+        company ? `Brand / Company: ${company}` : null,
+        services.length ? `Services: ${services.join(', ')}` : null,
+        budget ? `Estimated budget: ${budget}` : null,
+        '',
+        'Project details:',
+        message
+      ].filter((line) => line !== null).join('\n');
+
+      const statusEl = form.querySelector('[data-form-status]');
+      if (channel === 'whatsapp') {
+        const waText = encodeURIComponent(`Hi Creative Sparx Studio,\n\n${lines}`);
+        if (statusEl) {
+          statusEl.textContent = 'Opening WhatsApp with your project brief ready to send...';
+          statusEl.classList.add('is-visible');
+        }
+        window.open(`https://wa.me/2349161826203?text=${waText}`, '_blank', 'noopener');
+        return;
+      }
+
+      const subject = encodeURIComponent(`Creative Sparx enquiry — ${services[0] || 'New project'}`);
       const body = encodeURIComponent(lines);
-      window.location.href = `mailto:?subject=${subject}&body=${body}`;
+      if (statusEl) {
+        statusEl.textContent = 'Opening your email app with your project brief pre-filled...';
+        statusEl.classList.add('is-visible');
+      }
+      window.location.href = `mailto:johnotolotrin@gmail.com?subject=${subject}&body=${body}`;
     });
   });
 

@@ -101,16 +101,19 @@
                 }
 
                 .btn {
-                    display: inline-block;
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 10px;
                     border-radius: 999px;
-                    padding: 18px 32px;
-                    font-size: 19px;
-                    font-weight: 500;
+                    padding: 16px 28px;
+                    font-size: 16px;
+                    font-weight: 600;
                     text-align: center;
                     border: 0;
                     cursor: pointer;
                     font-family: Inter, sans-serif;
-                    transition: transform .25s
+                    transition: transform .25s, background-color .2s, color .2s
                 }
 
                 .btn:hover {
@@ -120,6 +123,19 @@
                 .w .o {
                     background: #D44001;
                     color: #ffffff
+                }
+
+                .w .o:hover {
+                    background: #b83600
+                }
+
+                .w .k {
+                    background: #111111;
+                    color: #ffffff
+                }
+
+                .w .k:hover {
+                    background: #242424
                 }
 
                 .nav {
@@ -139,36 +155,183 @@
 
                 .row {
                     display: grid;
-                    grid-template-columns: 1.4fr 1fr;
-                    gap: 48px;
+                    grid-template-columns: 1.45fr 1fr;
+                    gap: clamp(28px, 4vw, 48px);
                     align-items: start
                 }
 
-                .f label {
+                .f {
+                    background: #ffffff;
+                    border: 1px solid rgba(17, 17, 17, .09);
+                    border-radius: 28px;
+                    padding: clamp(24px, 4vw, 42px);
+                    box-shadow: 0 18px 50px rgba(17, 17, 17, .05)
+                }
+
+                .form-head {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    flex-wrap: wrap;
+                    gap: 10px;
+                    margin-bottom: 28px;
+                    padding-bottom: 20px;
+                    border-bottom: 1px solid rgba(17, 17, 17, .08)
+                }
+
+                .form-head-kicker {
+                    font: 700 12px/1 Inter, sans-serif;
+                    letter-spacing: .14em;
+                    text-transform: uppercase;
+                    color: #D44001
+                }
+
+                .form-head-pill {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 7px;
+                    padding: 6px 12px;
+                    border-radius: 999px;
+                    background: #F2EEE9;
+                    font: 600 12px/1 Inter, sans-serif;
+                    color: #111111
+                }
+
+                .form-head-dot {
+                    width: 7px;
+                    height: 7px;
+                    border-radius: 50%;
+                    background: #16a34a
+                }
+
+                .form-grid {
+                    display: grid;
+                    grid-template-columns: 1fr 1fr;
+                    gap: 18px
+                }
+
+                .form-field {
+                    margin-bottom: 20px
+                }
+
+                .f label,
+                .form-group-label {
                     display: block;
                     font-weight: 600;
-                    font-size: 16px;
+                    font-size: 14px;
+                    letter-spacing: -.01em;
+                    color: #111111;
                     margin-bottom: 8px
                 }
 
-                .f input,
+                .form-group-label span {
+                    font-weight: 400;
+                    color: rgba(17, 17, 17, .52)
+                }
+
+                .f input[type=text],
+                .f input[type=email],
+                .f input[type=tel],
                 .f select,
                 .f textarea {
                     box-sizing: border-box;
                     width: 100%;
-                    min-height: 52px;
-                    border: 2px solid #111111;
-                    border-radius: 16px;
-                    padding: 14px 16px;
-                    font: 400 18px Inter, sans-serif;
-                    background: #ffffff;
+                    min-height: 50px;
+                    border: 1.5px solid rgba(17, 17, 17, .16);
+                    border-radius: 14px;
+                    padding: 13px 16px;
+                    font: 400 16px/1.4 Inter, sans-serif;
+                    background: #FBF9F6;
                     color: #111111;
-                    margin-bottom: 22px
+                    transition: border-color .2s, background-color .2s, box-shadow .2s
+                }
+
+                .f input[type=text]:focus,
+                .f input[type=email]:focus,
+                .f input[type=tel]:focus,
+                .f select:focus,
+                .f textarea:focus {
+                    outline: none;
+                    background: #ffffff;
+                    border-color: #D44001;
+                    box-shadow: 0 0 0 4px rgba(212, 64, 1, .12)
                 }
 
                 .f textarea {
-                    min-height: 140px;
+                    min-height: 136px;
                     resize: vertical
+                }
+
+                .chip-grid {
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 10px
+                }
+
+                .choice-chip {
+                    position: relative;
+                    display: inline-flex;
+                    cursor: pointer;
+                    user-select: none
+                }
+
+                .choice-chip input {
+                    position: absolute;
+                    opacity: 0;
+                    pointer-events: none
+                }
+
+                .choice-chip span {
+                    display: inline-flex;
+                    align-items: center;
+                    min-height: 40px;
+                    padding: 8px 16px;
+                    border-radius: 999px;
+                    border: 1.5px solid rgba(17, 17, 17, .16);
+                    background: #FBF9F6;
+                    font: 500 14px/1.2 Inter, sans-serif;
+                    color: #111111;
+                    transition: background-color .2s, border-color .2s, color .2s, transform .2s
+                }
+
+                .choice-chip:hover span {
+                    border-color: rgba(17, 17, 17, .42);
+                    transform: translateY(-1px)
+                }
+
+                .choice-chip input:checked+span {
+                    background: #111111;
+                    border-color: #111111;
+                    color: #ffffff
+                }
+
+                .choice-chip input:focus-visible+span {
+                    outline: 3px solid #D44001;
+                    outline-offset: 2px
+                }
+
+                .form-actions {
+                    display: flex;
+                    flex-wrap: wrap;
+                    align-items: center;
+                    gap: 12px;
+                    margin-top: 8px
+                }
+
+                .form-status {
+                    display: none;
+                    margin-top: 16px;
+                    padding: 14px 16px;
+                    border-radius: 14px;
+                    background: #F2EEE9;
+                    border-left: 4px solid #D44001;
+                    font-size: 14px;
+                    line-height: 1.5;
+                    color: #111111
+                }
+
+                .form-status.is-visible {
+                    display: block
                 }
 
                 .side {
@@ -217,6 +380,15 @@
                 @media(max-width:640px) {
                     .nav nav a.l {
                         display: none
+                    }
+
+                    .form-grid {
+                        grid-template-columns: 1fr;
+                        gap: 0
+                    }
+
+                    .form-actions .btn {
+                        width: 100%
                     }
                 }
 
@@ -405,33 +577,60 @@
             <section>
                 <div class="c" style="padding-top:100px;padding-bottom:100px">
                     <div class="row">
-                        <form class="f rv">
-                            <label for="nm">Name</label><input id="nm" name="name" type="text" autocomplete="name"
-                                required>
-                            <label for="em">Email</label><input id="em" name="email" type="email" autocomplete="email"
-                                required>
-                            <label for="wa">WhatsApp number</label><input id="wa" name="whatsapp" type="tel"
-                                autocomplete="tel">
-                            <label for="sv">Service</label>
-                            <select id="sv" name="service">
-                                <option>Brand Identity</option>
-                                <option>UI/UX Design</option>
-                                <option>Web Design and Development</option>
-                                <option>App Development</option>
-                                <option>Website Maintenance</option>
-                                <option>Social Media Design</option>
-                            </select>
-                            <label for="nt">Nature of enquiry</label>
-                            <select id="nt" name="nature">
-                                <option>New project</option>
-                                <option>Request a quote</option>
-                                <option>Partnership</option>
-                                <option>Just saying hello</option>
-                            </select>
-                            <label for="ms">Message</label><textarea id="ms" name="message" required></textarea>
-                            <button class="btn o" type="submit">Open email draft <svg class="cs-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
-                            <p style="margin-top:12px;font-size:14px;line-height:1.5;color:rgba(17,17,17,.7)">Your
-                                answers will be added to a new email draft for you to address and send.</p>
+                        <form class="f rv" data-contact-form>
+                            <div class="form-head">
+                                <span class="form-head-kicker">Project Brief</span>
+                                <span class="form-head-pill"><span class="form-head-dot" aria-hidden="true"></span>Replies within 24 hrs</span>
+                            </div>
+                            <div class="form-grid">
+                                <div class="form-field">
+                                    <label for="nm">Your name</label>
+                                    <input id="nm" name="name" type="text" autocomplete="name" placeholder="e.g. Adaobi Okafor" required>
+                                </div>
+                                <div class="form-field">
+                                    <label for="em">Email address</label>
+                                    <input id="em" name="email" type="email" autocomplete="email" placeholder="you@company.com" required>
+                                </div>
+                            </div>
+                            <div class="form-grid">
+                                <div class="form-field">
+                                    <label for="wa">WhatsApp number</label>
+                                    <input id="wa" name="whatsapp" type="tel" autocomplete="tel" placeholder="+234 916 182 6203">
+                                </div>
+                                <div class="form-field">
+                                    <label for="co">Brand / Company <span style="font-weight:400;color:rgba(17,17,17,.52)">(optional)</span></label>
+                                    <input id="co" name="company" type="text" autocomplete="organization" placeholder="Your startup or business">
+                                </div>
+                            </div>
+                            <div class="form-field">
+                                <span class="form-group-label">What do you need help with? <span>(pick one or more)</span></span>
+                                <div class="chip-grid" role="group" aria-label="Services">
+                                    <label class="choice-chip"><input type="checkbox" name="service" value="Brand Identity" checked><span>Brand Identity</span></label>
+                                    <label class="choice-chip"><input type="checkbox" name="service" value="UI/UX Design"><span>UI/UX Design</span></label>
+                                    <label class="choice-chip"><input type="checkbox" name="service" value="Web Design &amp; Dev"><span>Web Design &amp; Dev</span></label>
+                                    <label class="choice-chip"><input type="checkbox" name="service" value="App Development"><span>App Development</span></label>
+                                    <label class="choice-chip"><input type="checkbox" name="service" value="Website Maintenance"><span>Maintenance</span></label>
+                                    <label class="choice-chip"><input type="checkbox" name="service" value="Social Design"><span>Social Design</span></label>
+                                </div>
+                            </div>
+                            <div class="form-field">
+                                <span class="form-group-label">Estimated budget</span>
+                                <div class="chip-grid" role="radiogroup" aria-label="Estimated budget">
+                                    <label class="choice-chip"><input type="radio" name="budget" value="Under ₦250k"><span>Under ₦250k</span></label>
+                                    <label class="choice-chip"><input type="radio" name="budget" value="₦250k – ₦600k" checked><span>₦250k – ₦600k</span></label>
+                                    <label class="choice-chip"><input type="radio" name="budget" value="₦600k – ₦1.2M"><span>₦600k – ₦1.2M</span></label>
+                                    <label class="choice-chip"><input type="radio" name="budget" value="₦1.2M+ / Custom"><span>₦1.2M+ / Custom</span></label>
+                                </div>
+                            </div>
+                            <div class="form-field">
+                                <label for="ms">Tell us about your project</label>
+                                <textarea id="ms" name="message" placeholder="What are you building, what is your target launch date, and any links we should see?" required></textarea>
+                            </div>
+                            <div class="form-actions">
+                                <button class="btn o" type="submit" data-submit-channel="whatsapp">Send via WhatsApp <svg class="cs-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
+                                <button class="btn k" type="submit" data-submit-channel="email">Open email draft <svg class="cs-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></button>
+                            </div>
+                            <div class="form-status" data-form-status role="status" aria-live="polite"></div>
                         </form>
                         <aside class="side rv">
                             <h2 class="d" style="font-size:30px">Other ways to reach us</h2>
