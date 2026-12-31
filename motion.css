@@ -1115,8 +1115,9 @@ body.menu-open {
 
 @media(max-width:760px) {
   .showreel-section {
-    height: 74svh;
-    min-height: 400px
+    height: 100vh;
+    height: 100svh;
+    min-height: 520px
   }
 
   .footer-pill-row {
@@ -2416,9 +2417,45 @@ body.cs-open .wa-widget {
 }
 
 @media(max-width: 640px) {
+  .wa-widget {
+    left: max(14px, env(safe-area-inset-left));
+    right: max(14px, env(safe-area-inset-right));
+    bottom: max(14px, env(safe-area-inset-bottom));
+    gap: 10px;
+  }
+
+  .wa-panel {
+    width: 100%;
+    max-width: 380px;
+    max-height: calc(100dvh - 96px);
+    overflow-y: auto;
+    padding: 16px;
+    border-radius: 20px;
+  }
+
+  .wa-chips {
+    gap: 6px;
+    margin: 12px 0 10px;
+  }
+
+  .wa-chip {
+    padding: 7px 12px;
+    font-size: 12.5px;
+  }
+
+  .wa-input {
+    font-size: 16px;
+    min-height: 82px;
+  }
+
+  .wa-send {
+    min-height: 48px;
+    font-size: 15px;
+  }
+
   .wa-trigger {
     min-height: 46px;
-    padding: 0 15px 0 12px;
+    padding: 0 16px 0 12px;
     font-size: 13.5px;
   }
 }

@@ -1580,7 +1580,8 @@
 
     startLoop();
 
-    if (!motionOff && window.gsap && window.ScrollTrigger && stage && !isTouchDevice && window.innerWidth > 900) {
+    if (!motionOff && window.gsap && window.ScrollTrigger && stage) {
+      ScrollTrigger.config({ ignoreMobileResize: true });
       const heroOpening = document.querySelector('.hero-opening');
       const heroSection = heroOpening?.closest('section.g');
       const heroMain = heroOpening?.querySelector('.hero-main');

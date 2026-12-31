@@ -1243,12 +1243,16 @@
 
                 @media(max-width:480px) {
                     .hero-badge {
-                        font-size: 11.5px;
-                        max-width: 100%;
-                        flex-wrap: wrap;
-                        justify-content: center;
-                        border-radius: 16px;
-                        padding: 6px 12px
+                        font-size: 11px;
+                        padding: 4px 12px 4px 4px;
+                        gap: 7px;
+                        border-radius: 999px;
+                        flex-wrap: nowrap;
+                        white-space: nowrap
+                    }
+
+                    .hero-badge-city {
+                        display: none
                     }
 
                     .hero-headline {
@@ -1639,7 +1643,7 @@
                         <div class="hero-main">
                             <div class="hero-badge">
                                 <span class="hero-badge-tag"><span class="hero-badge-dot" aria-hidden="true"></span>Available</span>
-                                <span>Brand &amp; Web Studio · Lagos, Nigeria</span>
+                                <span>Brand &amp; Web Studio<span class="hero-badge-city"> · Lagos, Nigeria</span></span>
                             </div>
                             <h1 class="d hero-headline"><span class="hero-word-mask"><span class="hero-word">Brands</span></span> <a class="hero-inline-shot" href="#case-misrahville" data-showreel-link aria-label="View Misrahville brand identity"><img src="./work/misrahville/Artboard%201345678.jpg" alt="" fetchpriority="high" decoding="async"></a> <span class="hero-word-mask"><span class="hero-word">built</span></span><br><span class="hero-word-mask"><span class="hero-word hero-muted">to</span></span> <a class="hero-inline-shot" href="#case-kova" data-showreel-link aria-label="View Kova fintech identity"><img src="./work/Kova/file_0000000086bc71f495c496a4165d1aa9.png" alt="" fetchpriority="high" decoding="async"></a> <span class="hero-word-mask"><span class="hero-word hero-accent-word">command</span></span><br><span class="hero-word-mask"><span class="hero-word">attention.</span></span></h1>
                             <p class="hero-descriptor">We design and develop for brands.<br class="hero-br">We make complex ideas plain and simple.</p>
