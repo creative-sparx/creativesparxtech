@@ -155,17 +155,23 @@
   };
   const progressBar = createScrollProgress();
 
-  /* ── Lenis smooth scroll (resilient standalone + GSAP sync) ───── */
+  /* ── Lenis smooth scroll (desktop wheel only; native touch on mobile) */
+  const isTouchDevice = window.matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window && navigator.maxTouchPoints > 0);
+  const updateProgressBar = (scrollY) => {
+    if (!progressBar) return;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = docHeight > 0 ? scrollY / docHeight : 0;
+    progressBar.style.transform = `scaleX(${progress})`;
+  };
+
   let lenis = null;
-  if (!motionOff && window.Lenis) {
+  if (!motionOff && window.Lenis && !isTouchDevice) {
     lenis = new Lenis({
       autoRaf: false,
       anchors: { offset: -20 },
-      duration: 1.25,
+      duration: 1.2,
       smoothWheel: true,
       wheelMultiplier: 0.92,
-      touchMultiplier: 1.15,
-      syncTouch: false,
       stopInertiaOnNavigate: true,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t))
     });
@@ -174,11 +180,7 @@
     lenis.on('scroll', (event) => {
       if (window.ScrollTrigger) ScrollTrigger.update();
       if (updateNavScrollState) updateNavScrollState(event.scroll);
-      if (progressBar) {
-        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-        const progress = docHeight > 0 ? event.scroll / docHeight : 0;
-        progressBar.style.transform = `scaleX(${progress})`;
-      }
+      updateProgressBar(event.scroll);
     });
 
     if (window.gsap) {
@@ -191,6 +193,9 @@
       };
       window.requestAnimationFrame(rafLoop);
     }
+  } else if (!motionOff && progressBar) {
+    window.addEventListener('scroll', () => updateProgressBar(window.scrollY || 0), { passive: true });
+    updateProgressBar(window.scrollY || 0);
   }
 
   /* ── GSAP + ScrollTrigger motion system ───────────────────────── */
@@ -235,8 +240,9 @@
         {
           y: 0, autoAlpha: 1, clipPath: 'inset(0% 0% 0% 0%)',
           duration: .82, delay: (index % 3) * .06, ease: 'power3.out',
+          clearProps: 'clipPath,transform',
           onComplete: () => item.classList.add('is-visible'),
-          scrollTrigger: { trigger: item, start: 'top 92%', once: true, invalidateOnRefresh: true }
+          scrollTrigger: { trigger: item, start: 'top 96%', once: true, invalidateOnRefresh: true }
         });
     });
 
@@ -256,7 +262,7 @@
           duration: .82,
           stagger: .065,
           ease: 'power3.out',
-          scrollTrigger: { trigger: heading, start: 'top 89%', once: true, invalidateOnRefresh: true }
+          scrollTrigger: { trigger: heading, start: 'top 95%', once: true, invalidateOnRefresh: true }
         })
       });
     });
@@ -648,18 +654,21 @@
     };
 
     if (!motionOff && window.gsap && window.ScrollTrigger) {
-      gsap.from(wordmark, {
-        y: 36,
-        autoAlpha: 0,
-        duration: .8,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: wordmark,
-          start: 'top 94%',
-          once: true,
-          onEnter: playWordmarkRipple
+      gsap.fromTo(wordmark,
+        { y: 24 },
+        {
+          y: 0,
+          duration: .75,
+          ease: 'power3.out',
+          clearProps: 'transform',
+          scrollTrigger: {
+            trigger: wordmark,
+            start: 'top bottom',
+            once: true,
+            onEnter: playWordmarkRipple
+          }
         }
-      });
+      );
     } else if (!motionOff && 'IntersectionObserver' in window) {
       const obs = new IntersectionObserver((entries) => {
         if (entries[0]?.isIntersecting) {
@@ -1530,7 +1539,7 @@
 
     startLoop();
 
-    if (!motionOff && window.gsap && window.ScrollTrigger && stage) {
+    if (!motionOff && window.gsap && window.ScrollTrigger && stage && !isTouchDevice && window.innerWidth > 900) {
       const heroOpening = document.querySelector('.hero-opening');
       const heroSection = heroOpening?.closest('section.g');
       const heroMain = heroOpening?.querySelector('.hero-main');

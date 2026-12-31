@@ -47,7 +47,7 @@
                     font-family: Inter, sans-serif;
                     color: #111111;
                     background: #F2EEE9;
-                    overflow-x: hidden
+                    overflow-x: clip
                 }
 
                 .w h1,
@@ -1414,14 +1414,6 @@
 
                 .a4 {
                     animation-delay: .55s
-                }
-
-                @supports (animation-timeline:view()) {
-                    .rv {
-                        animation: up linear both;
-                        animation-timeline: view();
-                        animation-range: entry 0% cover 30%
-                    }
                 }
 
                 @media(max-width:1000px) {
