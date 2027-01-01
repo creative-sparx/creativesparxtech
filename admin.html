@@ -903,7 +903,7 @@
             <div class="field" style="margin:0">
               <label for="ai-provider">Provider</label>
               <select id="ai-provider" name="provider">
-                <option value="gemini">Google Gemini 2.0 Flash (Free tier)</option>
+                <option value="gemini">Google Gemini Flash (Latest · Free tier)</option>
                 <option value="groq">Groq Llama 3.3 70B (Free tier, ultra-fast)</option>
               </select>
             </div>
@@ -1047,8 +1047,8 @@
           if (!res.ok) throw new Error(data?.error?.message || `Groq HTTP ${res.status}`);
           return data?.choices?.[0]?.message?.content?.trim() || 'No response returned.';
         }
-        // Default: Google Gemini 2.0 Flash
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(key)}`, {
+        // Default: Google Gemini Flash (dynamic latest production alias)
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${encodeURIComponent(key)}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
