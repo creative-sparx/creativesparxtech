@@ -1979,17 +1979,18 @@
           });
         });
 
-      /* One-tap plan selection: open WhatsApp quick-chat pre-filled with plan + live price */
+      /* Pre-fill Contact form link with selected plan + live price */
       priceCards.forEach((card) => {
         const cta = card.querySelector('a.btn');
         if (!cta) return;
         cta.addEventListener('click', (event) => {
-          if (!window.CREATIVE_SPARX_WA?.openWithPlan) return;
+          const baseHref = cta.getAttribute('href') || './Contact.dc.html';
+          if (!/Contact\.dc\.html/i.test(baseHref)) return;
           event.preventDefault();
-          const plan = card.querySelector('h3')?.textContent?.trim() || 'Selected Plan';
+          const url = new URL(baseHref, window.location.href);
+          const plan = card.querySelector('h3')?.textContent?.trim() || '';
           const isUsd = Boolean(document.getElementById('cu')?.checked);
           const priceSpan = card.querySelector(isUsd ? '.pv .u' : '.pv .n');
-          // Clone without strike-through <s> so only the active price is quoted
           let priceText = '';
           if (priceSpan) {
             const clone = priceSpan.cloneNode(true);
@@ -1997,7 +1998,10 @@
             priceText = clone.textContent.replace(/\s+/g, ' ').trim();
           }
           const billing = card.querySelector('.pv small')?.textContent?.trim() || '';
-          window.CREATIVE_SPARX_WA.openWithPlan(plan, priceText, billing);
+          if (plan) url.searchParams.set('plan', plan);
+          if (priceText) url.searchParams.set('price', priceText);
+          if (billing) url.searchParams.set('billing', billing);
+          window.location.href = url.toString();
         });
       });
     }
@@ -2025,31 +2029,36 @@
     }
   }
 
-  /* ── Place 4-petal icon beside the existing stacked wordmark ─────── */
-  const homeLogo = document.querySelector('header a[aria-label="Creative Sparx Studio home"]');
-  if (homeLogo && !homeLogo.querySelector('.brand-petal-mark')) {
-    const petalSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    petalSvg.setAttribute('class', 'brand-petal-mark');
-    petalSvg.setAttribute('viewBox', '0 0 176 176');
-    petalSvg.setAttribute('aria-hidden', 'true');
-    petalSvg.innerHTML =
-      '<path d="M0 0H40A40 40 0 0 1 80 40A40 40 0 0 1 40 80A40 40 0 0 1 0 40Z" fill="#D44001"/>' +
-      '<path transform="translate(176 0) scale(-1 1)" d="M0 0H40A40 40 0 0 1 80 40A40 40 0 0 1 40 80A40 40 0 0 1 0 40Z" fill="currentColor"/>' +
-      '<path transform="translate(0 176) scale(1 -1)" d="M0 0H40A40 40 0 0 1 80 40A40 40 0 0 1 40 80A40 40 0 0 1 0 40Z" fill="currentColor"/>' +
-      '<path transform="translate(176 176) scale(-1 -1)" d="M0 0H40A40 40 0 0 1 80 40A40 40 0 0 1 40 80A40 40 0 0 1 0 40Z" fill="#D44001"/>';
-    const textWrap = document.createElement('span');
-    textWrap.className = 'brand-lockup-text';
-    while (homeLogo.firstChild) textWrap.append(homeLogo.firstChild);
-    homeLogo.append(petalSvg, textWrap);
-    homeLogo.classList.add('has-petal-lockup');
-  }
-
-  /* ── Service param pre-select ──────────────────────────────────── */
+  /* ── Service & Plan param pre-fill on Contact form ─────────────── */
   const params = new URLSearchParams(window.location.search);
   const service = params.get('service');
+  const plan = params.get('plan');
+  const price = params.get('price');
+  const billing = params.get('billing');
+
   const select = document.querySelector('#sv');
   if (service && select) {
     const option = [...select.options].find((item) => item.value === service || item.text === service);
     if (option) select.value = option.value;
+  }
+
+  const contactForm = document.querySelector('[data-contact-form]');
+  if (contactForm && (service || plan)) {
+    if (service) {
+      const svcNorm = service.toLowerCase();
+      contactForm.querySelectorAll('input[name="service"]').forEach((box) => {
+        const valNorm = box.value.toLowerCase();
+        if (valNorm === svcNorm || svcNorm.includes(valNorm) || valNorm.includes(svcNorm) || (svcNorm.includes('web') && valNorm.includes('web'))) {
+          box.checked = true;
+        }
+      });
+    }
+    const msgEl = contactForm.querySelector('#ms');
+    if (plan && msgEl && !msgEl.value.trim()) {
+      const pricePart = price ? ` (${price}${billing ? ' ' + billing : ''})` : '';
+      msgEl.value = `Hi Creative Sparx! I'd like to go with the ${plan} package${pricePart}.\n`;
+      const nameEl = contactForm.querySelector('#nm');
+      if (nameEl) window.setTimeout(() => nameEl.focus(), 200);
+    }
   }
 })();

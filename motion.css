@@ -2502,32 +2502,3 @@ body.cs-open .wa-widget {
     font-size: 13.5px;
   }
 }
-
-/* ── 4-Petal icon placed beside the existing stacked wordmark ────── */
-a[aria-label="Creative Sparx Studio home"].has-petal-lockup {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.brand-petal-mark {
-  width: 34px;
-  height: 34px;
-  flex-shrink: 0;
-  display: block;
-}
-
-.brand-lockup-text {
-  display: block;
-}
-
-@media (max-width: 560px) {
-  a[aria-label="Creative Sparx Studio home"].has-petal-lockup {
-    gap: 9px;
-  }
-
-  .brand-petal-mark {
-    width: 28px;
-    height: 28px;
-  }
-}
