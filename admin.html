@@ -899,26 +899,32 @@
             or
             <a href="https://console.groq.com/keys" target="_blank" rel="noopener" style="color:#ffb08e;text-decoration:underline">Groq Console (Llama 3.3)</a>.
           </p>
-          <div class="form-row">
+          <div class="dork-inputs">
             <div class="field" style="margin:0">
-              <label for="ai-provider">Provider</label>
-              <select id="ai-provider" name="provider">
-                <option value="gemini">Google Gemini Flash (Latest · Free tier)</option>
-                <option value="groq">Groq Llama 3.3 70B (Free tier, ultra-fast)</option>
+              <label for="ai-mode">Mode</label>
+              <select id="ai-mode" name="mode">
+                <option value="team">Team Mode (Groq Draft → Gemini Polish)</option>
+                <option value="gemini">Google Gemini Flash (with Groq fallback)</option>
+                <option value="groq">Groq Llama 3.3 70B (with Gemini fallback)</option>
               </select>
             </div>
             <div class="field" style="margin:0">
-              <label for="ai-key">API Key</label>
-              <input id="ai-key" name="apiKey" type="password" autocomplete="off" placeholder="Paste your free API key here…">
+              <label for="ai-key-gemini">Gemini API Key</label>
+              <input id="ai-key-gemini" name="geminiKey" type="password" autocomplete="off" placeholder="AIza...">
+            </div>
+            <div class="field" style="margin:0">
+              <label for="ai-key-groq">Groq API Key</label>
+              <input id="ai-key-groq" name="groqKey" type="password" autocomplete="off" placeholder="gsk_...">
             </div>
           </div>
-          <div class="card-actions" style="margin-top:14px">
-            <button class="btn primary sm" type="submit">Save API key</button>
+          <div class="card-actions" style="margin-top:6px">
+            <button class="btn primary sm" type="submit">Save keys &amp; mode</button>
           </div>
         </form>
 
         <div class="modal-form">
           <div class="filters" style="margin-bottom:14px" id="ai-presets">
+            <button class="chip" type="button" data-ai-prompt="Create a ready-to-run client prospecting pack for Creative Sparx Studio targeting skincare &amp; fashion brands in Lagos &amp; Abuja: 1) 5 high-intent Google Dork queries (Instagram, TikTok, LinkedIn), 2) 3 specific visual/website problems to look for, 3) A short personalized cold DM template (under 65 words).">AI Scout Pack</button>
             <button class="chip" type="button" data-ai-prompt="Write a short, friendly WhatsApp follow-up message (under 60 words) for a prospect who hasn't replied after 3 days about a website redesign.">3-day follow-up</button>
             <button class="chip" type="button" data-ai-prompt="Write a clear, concise project proposal outline for a Brand Identity + Website package (₦150,000, 10–14 working days, 50% deposit to start).">Proposal outline</button>
             <button class="chip" type="button" data-ai-prompt="A prospect says 'Your price is too high, I can get it cheaper.' Write 2 calm, confident, high-trust replies for Creative Sparx Studio in Nigeria.">Price objection</button>
@@ -1001,53 +1007,64 @@
         setTimeout(() => el.remove(), 3000);
       };
 
-      /* ── Studio AI Copilot (BYOK Gemini / Groq, stored in localStorage) ── */
+      /* ── Studio AI Copilot (Dual-AI: Gemini Flash + Groq Llama 3.3) ── */
       const AI_SYSTEM = 'You are the internal AI assistant for Creative Sparx Studio, a high-end brand identity, web design, and product UI/UX studio based in Nigeria (serving global & African founders). Be concise, warm, confident, practical, and free of corporate fluff. Never use excessive emojis.';
+
+      // Migrate legacy single-key storage once if present
+      if (localStorage.getItem('cs_ai_key') && !localStorage.getItem('cs_ai_key_gemini') && !localStorage.getItem('cs_ai_key_groq')) {
+        const oldProv = localStorage.getItem('cs_ai_provider') || 'gemini';
+        localStorage.setItem(oldProv === 'groq' ? 'cs_ai_key_groq' : 'cs_ai_key_gemini', localStorage.getItem('cs_ai_key'));
+      }
+
       const getAiCfg = () => ({
-        provider: localStorage.getItem('cs_ai_provider') || 'gemini',
-        key: (localStorage.getItem('cs_ai_key') || '').trim()
+        mode: localStorage.getItem('cs_ai_mode') || 'team',
+        geminiKey: (localStorage.getItem('cs_ai_key_gemini') || '').trim(),
+        groqKey: (localStorage.getItem('cs_ai_key_groq') || '').trim()
       });
+
       const syncAiStatus = () => {
         const cfg = getAiCfg();
         const badge = document.getElementById('ai-status-badge');
-        const provEl = document.getElementById('ai-provider');
-        const keyEl = document.getElementById('ai-key');
-        if (provEl) provEl.value = cfg.provider;
-        if (keyEl && !keyEl.value && cfg.key) keyEl.value = cfg.key;
+        const modeEl = document.getElementById('ai-mode');
+        const gemEl = document.getElementById('ai-key-gemini');
+        const groqEl = document.getElementById('ai-key-groq');
+        if (modeEl) modeEl.value = cfg.mode;
+        if (gemEl && !gemEl.value && cfg.geminiKey) gemEl.value = cfg.geminiKey;
+        if (groqEl && !groqEl.value && cfg.groqKey) groqEl.value = cfg.groqKey;
         if (badge) {
-          badge.textContent = cfg.key ? `${cfg.provider.toUpperCase()} Connected` : 'Key not set';
-          badge.className = `badge ${cfg.key ? 'won' : ''}`;
+          const active = [cfg.geminiKey ? 'Gemini' : '', cfg.groqKey ? 'Groq' : ''].filter(Boolean);
+          if (active.length === 2) {
+            badge.textContent = cfg.mode === 'team' ? 'Team Mode: Groq + Gemini' : `${cfg.mode.toUpperCase()} + Fallback`;
+            badge.className = 'badge won';
+          } else if (active.length === 1) {
+            badge.textContent = `${active[0]} Connected`;
+            badge.className = 'badge won';
+          } else {
+            badge.textContent = 'Keys not set';
+            badge.className = 'badge';
+          }
         }
       };
 
-      const callStudioAI = async (userPrompt) => {
-        const { provider, key } = getAiCfg();
-        if (!key) {
-          document.querySelector('.tab[data-tab="ai"]')?.click();
-          toast('Paste a free Gemini or Groq API key in AI Copilot first', true);
-          throw new Error('Missing API key');
-        }
-        if (provider === 'groq') {
-          const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${key}`
-            },
-            body: JSON.stringify({
-              model: 'llama-3.3-70b-versatile',
-              messages: [
-                { role: 'system', content: AI_SYSTEM },
-                { role: 'user', content: userPrompt }
-              ],
-              temperature: 0.6
-            })
-          });
-          const data = await res.json().catch(() => ({}));
-          if (!res.ok) throw new Error(data?.error?.message || `Groq HTTP ${res.status}`);
-          return data?.choices?.[0]?.message?.content?.trim() || 'No response returned.';
-        }
-        // Default: Google Gemini Flash (dynamic latest production alias)
+      const callGroq = async (key, userPrompt) => {
+        const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+          body: JSON.stringify({
+            model: 'llama-3.3-70b-versatile',
+            messages: [
+              { role: 'system', content: AI_SYSTEM },
+              { role: 'user', content: userPrompt }
+            ],
+            temperature: 0.6
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data?.error?.message || `Groq HTTP ${res.status}`);
+        return data?.choices?.[0]?.message?.content?.trim() || 'No response returned.';
+      };
+
+      const callGemini = async (key, userPrompt) => {
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${encodeURIComponent(key)}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -1060,6 +1077,46 @@
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data?.error?.message || `Gemini HTTP ${res.status}`);
         return data?.candidates?.[0]?.content?.parts?.map((p) => p.text).join('').trim() || 'No response returned.';
+      };
+
+      const callStudioAI = async (userPrompt) => {
+        const { mode, geminiKey, groqKey } = getAiCfg();
+        if (!geminiKey && !groqKey) {
+          document.querySelector('.tab[data-tab="ai"]')?.click();
+          toast('Paste a free Gemini and/or Groq API key in AI Copilot first', true);
+          throw new Error('Missing API key');
+        }
+        // Team mode: Groq drafts super fast -> Gemini polishes for clarity & tone
+        if (mode === 'team' && groqKey && geminiKey) {
+          try {
+            const draft = await callGroq(groqKey, userPrompt);
+            try {
+              const polished = await callGemini(
+                geminiKey,
+                `Polish and tighten the following draft for Creative Sparx Studio so it feels sharp, natural, warm, and high-trust. Return ONLY the final improved output (no commentary).\n\nTask: ${userPrompt}\n\nDraft:\n${draft}`
+              );
+              return polished;
+            } catch {
+              return draft; // Gemini polish fallback: keep fast Groq draft
+            }
+          } catch {
+            return await callGemini(geminiKey, userPrompt); // Groq down: fall back to Gemini
+          }
+        }
+        if (mode === 'groq' || (!geminiKey && groqKey)) {
+          try {
+            return await callGroq(groqKey, userPrompt);
+          } catch (err) {
+            if (geminiKey) return await callGemini(geminiKey, userPrompt);
+            throw err;
+          }
+        }
+        try {
+          return await callGemini(geminiKey, userPrompt);
+        } catch (err) {
+          if (groqKey) return await callGroq(groqKey, userPrompt);
+          throw err;
+        }
       };
 
       const openAiWithPrompt = async (promptText, autoRun = true) => {
@@ -2075,32 +2132,47 @@
       /* AI Copilot UI handlers */
       document.getElementById('ai-settings-form').addEventListener('submit', (e) => {
         e.preventDefault();
-        const prov = document.getElementById('ai-provider').value;
-        const key = document.getElementById('ai-key').value.trim();
-        localStorage.setItem('cs_ai_provider', prov);
-        localStorage.setItem('cs_ai_key', key);
+        const mode = document.getElementById('ai-mode').value;
+        const geminiKey = document.getElementById('ai-key-gemini').value.trim();
+        const groqKey = document.getElementById('ai-key-groq').value.trim();
+        localStorage.setItem('cs_ai_mode', mode);
+        localStorage.setItem('cs_ai_key_gemini', geminiKey);
+        localStorage.setItem('cs_ai_key_groq', groqKey);
         syncAiStatus();
-        toast('AI API key saved locally');
+        toast('AI keys & mode saved locally');
       });
       document.getElementById('btn-ai-clear-key').addEventListener('click', () => {
         localStorage.removeItem('cs_ai_key');
-        document.getElementById('ai-key').value = '';
+        localStorage.removeItem('cs_ai_key_gemini');
+        localStorage.removeItem('cs_ai_key_groq');
+        document.getElementById('ai-key-gemini').value = '';
+        document.getElementById('ai-key-groq').value = '';
         syncAiStatus();
-        toast('AI API key cleared');
+        toast('AI API keys cleared');
       });
       document.getElementById('btn-ai-test').addEventListener('click', async () => {
         const outEl = document.getElementById('ai-output');
-        outEl.textContent = 'Testing connection…';
-        try {
-          const reply = await callStudioAI('Reply with exactly: Creative Sparx AI connected.');
-          outEl.textContent = reply;
-          toast('AI connection working!');
-        } catch (err) {
-          if (err.message !== 'Missing API key') {
-            outEl.textContent = `Test failed: ${err.message}`;
-            toast(`Test failed: ${err.message}`, true);
-          }
+        const cfg = getAiCfg();
+        if (!cfg.geminiKey && !cfg.groqKey) {
+          toast('Paste a Gemini and/or Groq key and click Save first', true);
+          return;
         }
+        outEl.textContent = 'Testing configured AI provider(s)…';
+        const lines = [];
+        if (cfg.geminiKey) {
+          try {
+            const r = await callGemini(cfg.geminiKey, 'Reply with exactly: OK');
+            lines.push(`Gemini: Connected (${r.slice(0, 24)})`);
+          } catch (e) { lines.push(`Gemini: Failed — ${e.message}`); }
+        }
+        if (cfg.groqKey) {
+          try {
+            const r = await callGroq(cfg.groqKey, 'Reply with exactly: OK');
+            lines.push(`Groq: Connected (${r.slice(0, 24)})`);
+          } catch (e) { lines.push(`Groq: Failed — ${e.message}`); }
+        }
+        outEl.textContent = lines.join('\n');
+        toast('Connection test finished');
       });
       document.querySelectorAll('[data-ai-prompt]').forEach((chip) => {
         chip.addEventListener('click', () => openAiWithPrompt(chip.dataset.aiPrompt, true));
