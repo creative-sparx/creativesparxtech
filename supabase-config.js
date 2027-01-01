@@ -5,8 +5,8 @@
    ═══════════════════════════════════════════════════════════════════ */
 (() => {
   const SUPABASE_CONFIG = {
-    url: '',            // e.g. 'https://xxxxxxxxxxxx.supabase.co'
-    publishableKey: '', // e.g. 'sb_publishable_...' or legacy anon key
+    url: 'https://ucjnjbolfgoxcrvlcnnv.supabase.co',
+    publishableKey: 'sb_publishable_PmbhJLPw6jTGpr-_0r-62w_uqbh9DNf',
     storageBucket: 'studio-media'
   };
 
