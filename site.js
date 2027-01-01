@@ -1729,6 +1729,32 @@
   })();
 
   /* ── Wordmark Intro Sequence (Homepage) ────────────────────────── */
+  /* ── Place 4-petal icon left of existing header & load screen logos ─ */
+  const makePetalSvg = (cls) => {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', cls);
+    svg.setAttribute('viewBox', '0 0 176 176');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.innerHTML =
+      '<path d="M0 0H40A40 40 0 0 1 80 40A40 40 0 0 1 40 80A40 40 0 0 1 0 40Z" fill="#D44001"/>' +
+      '<path transform="translate(176 0) scale(-1 1)" d="M0 0H40A40 40 0 0 1 80 40A40 40 0 0 1 40 80A40 40 0 0 1 0 40Z" fill="currentColor"/>' +
+      '<path transform="translate(0 176) scale(1 -1)" d="M0 0H40A40 40 0 0 1 80 40A40 40 0 0 1 40 80A40 40 0 0 1 0 40Z" fill="currentColor"/>' +
+      '<path transform="translate(176 176) scale(-1 -1)" d="M0 0H40A40 40 0 0 1 80 40A40 40 0 0 1 40 80A40 40 0 0 1 0 40Z" fill="#D44001"/>';
+    return svg;
+  };
+
+  const attachPetalLeft = (el, iconCls) => {
+    if (!el || el.querySelector(`.${iconCls}`)) return;
+    const textWrap = document.createElement('span');
+    textWrap.className = 'brand-lockup-text';
+    while (el.firstChild) textWrap.append(el.firstChild);
+    el.append(makePetalSvg(iconCls), textWrap);
+    el.classList.add('has-petal-lockup');
+  };
+
+  attachPetalLeft(document.querySelector('header a[aria-label="Creative Sparx Studio home"]'), 'brand-petal-mark');
+  attachPetalLeft(document.querySelector('[data-site-intro-mark]'), 'intro-petal-mark');
+
   const runWordmarkIntro = () => {
     const intro = document.querySelector('[data-site-intro]');
     if (!intro) return;
