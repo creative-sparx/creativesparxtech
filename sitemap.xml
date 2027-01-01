@@ -1,32 +1,49 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://creativesparx.tech/</loc>
-    <lastmod>2026-12-31</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://creativesparx.tech/work/misrahville/Artboard%201345678.jpg</image:loc>
+      <image:title>Misrahville High-End Brand Identity — Creative Sparx Studio</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://creativesparx.tech/work/Kova/file_0000000086bc71f495c496a4165d1aa9.png</image:loc>
+      <image:title>Kova Fintech Brand Identity — Creative Sparx Studio</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://creativesparx.tech/work/DSOCIOPAY/file_0000000015a0720c9edcc80cbbf116c8.png</image:loc>
+      <image:title>DSocioPay Product UI/UX Design — Creative Sparx Studio</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://creativesparx.tech/ME.png</image:loc>
+      <image:title>John Otolorin — Founder &amp; Creative Director, Creative Sparx Studio</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://creativesparx.tech/Work.dc.html</loc>
-    <lastmod>2026-12-31</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://creativesparx.tech/About.dc.html</loc>
-    <lastmod>2026-12-31</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://creativesparx.tech/Pricing.dc.html</loc>
-    <lastmod>2026-12-31</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://creativesparx.tech/Contact.dc.html</loc>
-    <lastmod>2026-12-31</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
