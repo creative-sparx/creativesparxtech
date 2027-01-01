@@ -559,6 +559,7 @@
         <button class="tab" data-tab="projects" role="tab">Projects</button>
         <button class="tab" data-tab="packages" role="tab">Packages</button>
         <button class="tab" data-tab="testimonials" role="tab">Testimonials</button>
+        <button class="tab" data-tab="ai" role="tab">AI Copilot</button>
       </nav>
 
       <!-- Leads tab -->
@@ -815,7 +816,13 @@
           <div class="field"><label>Services (comma-separated)</label><input name="services" placeholder="Brand identity, Web design, UI/UX"></div>
           <div class="field"><label>Cover image (optional — uploads to Supabase Storage)</label><input name="cover_file" type="file" accept="image/*"></div>
           <div class="field"><label>Summary</label><textarea name="summary" placeholder="Short case study summary..."></textarea></div>
-          <div class="field"><label>Full Case Study Story</label><textarea name="story_md" style="min-height:140px" placeholder="Write the full project information, challenge, solution, and credits..."></textarea></div>
+          <div class="field">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap">
+              <label style="margin:0">Full Case Study Story</label>
+              <button class="btn sm" type="button" id="btn-ai-write-story">AI Write Story</button>
+            </div>
+            <textarea name="story_md" style="min-height:140px" placeholder="Write the full project information, challenge, solution, and credits..."></textarea>
+          </div>
           <button class="btn primary" type="submit" id="project-submit-btn">Save case study</button>
           <div class="notice ok" id="project-msg" hidden></div>
         </form>
@@ -870,6 +877,65 @@
           <button class="btn primary" type="submit">Save testimonial</button>
         </form>
         <div class="grid grid-2" id="testimonials-list"></div>
+      </section>
+      <!-- AI Copilot tab -->
+      <section class="panel" id="tab-ai">
+        <div class="toolbar">
+          <h2 class="d" style="font-size:22px">Studio AI Copilot</h2>
+          <span class="badge" id="ai-status-badge">Key not set</span>
+        </div>
+
+        <form class="modal-form" id="ai-settings-form">
+          <div class="card-head" style="margin-bottom:10px">
+            <h3 class="d" style="font-size:17px">Free AI Provider (saved only in this browser)</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn sm" type="button" id="btn-ai-test">Test connection</button>
+              <button class="btn sm danger" type="button" id="btn-ai-clear-key">Clear key</button>
+            </div>
+          </div>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:14px">
+            Your API key stays in your browser's <code>localStorage</code> and is never uploaded to GitHub. Get a free key from
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:#ffb08e;text-decoration:underline">Google AI Studio (Gemini)</a>
+            or
+            <a href="https://console.groq.com/keys" target="_blank" rel="noopener" style="color:#ffb08e;text-decoration:underline">Groq Console (Llama 3.3)</a>.
+          </p>
+          <div class="form-row">
+            <div class="field" style="margin:0">
+              <label for="ai-provider">Provider</label>
+              <select id="ai-provider" name="provider">
+                <option value="gemini">Google Gemini 2.0 Flash (Free tier)</option>
+                <option value="groq">Groq Llama 3.3 70B (Free tier, ultra-fast)</option>
+              </select>
+            </div>
+            <div class="field" style="margin:0">
+              <label for="ai-key">API Key</label>
+              <input id="ai-key" name="apiKey" type="password" autocomplete="off" placeholder="Paste your free API key here…">
+            </div>
+          </div>
+          <div class="card-actions" style="margin-top:14px">
+            <button class="btn primary sm" type="submit">Save API key</button>
+          </div>
+        </form>
+
+        <div class="modal-form">
+          <div class="filters" style="margin-bottom:14px" id="ai-presets">
+            <button class="chip" type="button" data-ai-prompt="Write a short, friendly WhatsApp follow-up message (under 60 words) for a prospect who hasn't replied after 3 days about a website redesign.">3-day follow-up</button>
+            <button class="chip" type="button" data-ai-prompt="Write a clear, concise project proposal outline for a Brand Identity + Website package (₦150,000, 10–14 working days, 50% deposit to start).">Proposal outline</button>
+            <button class="chip" type="button" data-ai-prompt="A prospect says 'Your price is too high, I can get it cheaper.' Write 2 calm, confident, high-trust replies for Creative Sparx Studio in Nigeria.">Price objection</button>
+            <button class="chip" type="button" data-ai-prompt="Write a bold, minimal Instagram caption showcasing a brand identity redesign for a Nigerian fintech startup, ending with a simple DM CTA.">IG caption</button>
+            <button class="chip" type="button" data-ai-prompt="Suggest 10 high-converting business niches in Lagos and Abuja that commonly sell via Instagram DMs and urgently need a proper website and brand identity.">Scout niches</button>
+          </div>
+          <div class="field">
+            <label for="ai-prompt">Ask your AI Copilot</label>
+            <textarea id="ai-prompt" style="min-height:110px" placeholder="Draft a cold DM, reply to a lead, write a proposal, polish a case study, or brainstorm outreach ideas…"></textarea>
+          </div>
+          <div class="card-actions">
+            <button class="btn primary" type="button" id="btn-ai-run">Generate</button>
+            <button class="btn sm" type="button" id="btn-ai-copy">Copy output</button>
+            <button class="btn sm" type="button" id="btn-ai-clear">Clear</button>
+          </div>
+          <div class="msg-box" id="ai-output" style="margin-top:16px;min-height:80px;color:rgba(255,255,255,.82)">Your AI response will appear here.</div>
+        </div>
       </section>
     </main>
   </div>
@@ -934,6 +1000,87 @@
         stack.append(el);
         setTimeout(() => el.remove(), 3000);
       };
+
+      /* ── Studio AI Copilot (BYOK Gemini / Groq, stored in localStorage) ── */
+      const AI_SYSTEM = 'You are the internal AI assistant for Creative Sparx Studio, a high-end brand identity, web design, and product UI/UX studio based in Nigeria (serving global & African founders). Be concise, warm, confident, practical, and free of corporate fluff. Never use excessive emojis.';
+      const getAiCfg = () => ({
+        provider: localStorage.getItem('cs_ai_provider') || 'gemini',
+        key: (localStorage.getItem('cs_ai_key') || '').trim()
+      });
+      const syncAiStatus = () => {
+        const cfg = getAiCfg();
+        const badge = document.getElementById('ai-status-badge');
+        const provEl = document.getElementById('ai-provider');
+        const keyEl = document.getElementById('ai-key');
+        if (provEl) provEl.value = cfg.provider;
+        if (keyEl && !keyEl.value && cfg.key) keyEl.value = cfg.key;
+        if (badge) {
+          badge.textContent = cfg.key ? `${cfg.provider.toUpperCase()} Connected` : 'Key not set';
+          badge.className = `badge ${cfg.key ? 'won' : ''}`;
+        }
+      };
+
+      const callStudioAI = async (userPrompt) => {
+        const { provider, key } = getAiCfg();
+        if (!key) {
+          document.querySelector('.tab[data-tab="ai"]')?.click();
+          toast('Paste a free Gemini or Groq API key in AI Copilot first', true);
+          throw new Error('Missing API key');
+        }
+        if (provider === 'groq') {
+          const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${key}`
+            },
+            body: JSON.stringify({
+              model: 'llama-3.3-70b-versatile',
+              messages: [
+                { role: 'system', content: AI_SYSTEM },
+                { role: 'user', content: userPrompt }
+              ],
+              temperature: 0.6
+            })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data?.error?.message || `Groq HTTP ${res.status}`);
+          return data?.choices?.[0]?.message?.content?.trim() || 'No response returned.';
+        }
+        // Default: Google Gemini 2.0 Flash
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(key)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: AI_SYSTEM }] },
+            contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+            generationConfig: { temperature: 0.6 }
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data?.error?.message || `Gemini HTTP ${res.status}`);
+        return data?.candidates?.[0]?.content?.parts?.map((p) => p.text).join('').trim() || 'No response returned.';
+      };
+
+      const openAiWithPrompt = async (promptText, autoRun = true) => {
+        document.querySelector('.tab[data-tab="ai"]')?.click();
+        const promptEl = document.getElementById('ai-prompt');
+        const outEl = document.getElementById('ai-output');
+        promptEl.value = promptText;
+        if (!autoRun) return;
+        outEl.textContent = 'Thinking…';
+        try {
+          const reply = await callStudioAI(promptText);
+          outEl.textContent = reply;
+        } catch (err) {
+          if (err.message !== 'Missing API key') {
+            outEl.textContent = `Error: ${err.message}`;
+            toast(`AI error: ${err.message}`, true);
+          }
+        }
+      };
+
+      syncAiStatus();
 
       const updateLeadChipCounts = () => {
         document.querySelectorAll('#lead-filters .chip').forEach((chip) => {
@@ -1027,6 +1174,7 @@
                 </select>
                 <button class="btn sm" data-save-note="${esc(l.id)}">Save note</button>
                 <a class="btn sm primary" href="${waHref}" target="_blank" rel="noopener">Reply on WhatsApp</a>
+                <button class="btn sm" type="button" data-ai-lead="${esc(l.id)}">AI Draft Reply</button>
                 ${l.email ? `<a class="btn sm" href="mailto:${esc(l.email)}">Email</a>` : ''}
                 ${!isMod() ? `<button class="btn sm danger" data-delete-lead="${esc(l.id)}">Delete</button>` : ''}
               </div>
@@ -1065,6 +1213,16 @@
               toast(`Status update failed: ${error.message}`, true);
               renderLeads();
             }
+          });
+        });
+
+        box.querySelectorAll('[data-ai-lead]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const l = leadsCache.find((x) => x.id === btn.dataset.aiLead);
+            if (!l) return;
+            openAiWithPrompt(
+              `Draft a concise, warm, confident WhatsApp reply (under 90 words) for this Creative Sparx Studio lead. Ask 1 smart next-step question.\n\nName: ${l.name || 'Prospect'}\nCompany: ${l.company || 'N/A'}\nServices: ${(l.services || []).join(', ') || 'Not specified'}\nBudget: ${l.budget || 'Not specified'}\nMessage: ${l.message}`
+            );
           });
         });
 
@@ -1294,6 +1452,7 @@
                 ${!p.date_messaged ? `<button class="btn sm primary" data-mark-messaged="${esc(p.id)}">Mark messaged (+3d)</button>` : ''}
                 ${p.replied !== 'Yes' ? `<button class="btn sm" data-mark-replied="${esc(p.id)}">Mark replied</button>` : ''}
                 ${igUrl ? `<a class="btn sm" href="${esc(igUrl)}" target="_blank" rel="noopener">Open IG ↗</a>` : ''}
+                <button class="btn sm" type="button" data-ai-prospect="${esc(p.id)}">AI Draft DM</button>
                 <button class="btn sm" data-edit-prospect="${esc(p.id)}">Edit</button>
                 ${!isMod() ? `<button class="btn sm danger" data-delete-prospect="${esc(p.id)}">Delete</button>` : ''}
               </div>
@@ -1340,6 +1499,16 @@
               toast('Marked replied!');
               loadAll();
             } else toast(error.message, true);
+          });
+        });
+
+        box.querySelectorAll('[data-ai-prospect]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const p = prospectsCache.find((x) => x.id === btn.dataset.aiProspect);
+            if (!p) return;
+            openAiWithPrompt(
+              `Write a short, personalized cold Instagram DM (under 70 words, zero spam vibes) from Creative Sparx Studio to this business. Mention their specific problem and offer our fix idea naturally.\n\nBusiness: ${p.business_name} (${p.ig_handle || ''})\nNiche: ${p.niche || 'N/A'}\nLocation: ${p.location || 'N/A'}\nWebsite status: ${p.has_website || 'Unknown'}\nProblem noticed: ${p.problem_noticed || 'Needs a stronger brand presence and website'}\nFix idea: ${p.fix_idea || 'Modern website + brand kit'}`
+            );
           });
         });
 
@@ -1901,6 +2070,78 @@
       document.getElementById('btn-toggle-testimonial-form').addEventListener('click', () => {
         const f = document.getElementById('testimonial-form');
         f.hidden = !f.hidden;
+      });
+
+      /* AI Copilot UI handlers */
+      document.getElementById('ai-settings-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const prov = document.getElementById('ai-provider').value;
+        const key = document.getElementById('ai-key').value.trim();
+        localStorage.setItem('cs_ai_provider', prov);
+        localStorage.setItem('cs_ai_key', key);
+        syncAiStatus();
+        toast('AI API key saved locally');
+      });
+      document.getElementById('btn-ai-clear-key').addEventListener('click', () => {
+        localStorage.removeItem('cs_ai_key');
+        document.getElementById('ai-key').value = '';
+        syncAiStatus();
+        toast('AI API key cleared');
+      });
+      document.getElementById('btn-ai-test').addEventListener('click', async () => {
+        const outEl = document.getElementById('ai-output');
+        outEl.textContent = 'Testing connection…';
+        try {
+          const reply = await callStudioAI('Reply with exactly: Creative Sparx AI connected.');
+          outEl.textContent = reply;
+          toast('AI connection working!');
+        } catch (err) {
+          if (err.message !== 'Missing API key') {
+            outEl.textContent = `Test failed: ${err.message}`;
+            toast(`Test failed: ${err.message}`, true);
+          }
+        }
+      });
+      document.querySelectorAll('[data-ai-prompt]').forEach((chip) => {
+        chip.addEventListener('click', () => openAiWithPrompt(chip.dataset.aiPrompt, true));
+      });
+      document.getElementById('btn-ai-run').addEventListener('click', async () => {
+        const p = document.getElementById('ai-prompt').value.trim();
+        if (!p) { toast('Enter a prompt first', true); return; }
+        await openAiWithPrompt(p, true);
+      });
+      document.getElementById('btn-ai-copy').addEventListener('click', async () => {
+        const text = document.getElementById('ai-output').textContent.trim();
+        if (!text || text === 'Your AI response will appear here.') return;
+        await navigator.clipboard?.writeText(text);
+        toast('AI output copied');
+      });
+      document.getElementById('btn-ai-clear').addEventListener('click', () => {
+        document.getElementById('ai-prompt').value = '';
+        document.getElementById('ai-output').textContent = 'Your AI response will appear here.';
+      });
+      document.getElementById('btn-ai-write-story').addEventListener('click', async () => {
+        const f = document.getElementById('project-form');
+        const btn = document.getElementById('btn-ai-write-story');
+        const title = f.title.value.trim() || 'Untitled Project';
+        const client = f.client_name.value.trim() || title;
+        const cat = f.category.value;
+        const services = f.services.value.trim() || 'Brand identity, Web design';
+        const summary = f.summary.value.trim() || '';
+        btn.disabled = true;
+        btn.textContent = 'Writing…';
+        try {
+          const text = await callStudioAI(
+            `Write a compelling, clean 3-paragraph portfolio case study story (Challenge, Solution, Outcome — plain text paragraphs separated by blank lines, no markdown headings) for Creative Sparx Studio.\n\nProject: ${title}\nClient: ${client}\nCategory: ${cat}\nServices: ${services}\nSummary: ${summary}`
+          );
+          f.story_md.value = text;
+          toast('Case study story drafted!');
+        } catch (err) {
+          if (err.message !== 'Missing API key') toast(`AI error: ${err.message}`, true);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'AI Write Story';
+        }
       });
 
       /* Create or update case study + optional Storage cover upload */
