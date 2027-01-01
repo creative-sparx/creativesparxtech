@@ -823,6 +823,18 @@
         ? `${message}\n\n—\n${metaLines.join('\n')}`
         : message;
 
+      window.CREATIVE_SPARX_SUPABASE?.logLead({
+        source: 'contact_form',
+        channel,
+        name,
+        email,
+        whatsapp,
+        company,
+        services,
+        budget,
+        message
+      });
+
       const statusEl = form.querySelector('[data-form-status]');
       if (channel === 'whatsapp') {
         const greeting = name ? `Hi Creative Sparx Studio, I'm ${name}.` : 'Hi Creative Sparx Studio,';
@@ -1897,6 +1909,13 @@
 
     const openWhatsApp = () => {
       const msg = input.value.trim() || "Hi Creative Sparx Studio, I'd like to start a project.";
+      const selectedChip = waWidget.querySelector('.wa-chip.is-selected');
+      window.CREATIVE_SPARX_SUPABASE?.logLead({
+        source: 'whatsapp_widget',
+        channel: 'whatsapp',
+        services: selectedChip ? [selectedChip.dataset.waTopic] : [],
+        message: msg
+      });
       window.open(`https://wa.me/2349161826203?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
     };
 
@@ -1907,6 +1926,57 @@
         openWhatsApp();
       }
     });
+  }
+
+  /* ── Live Supabase hydration (Pricing & Testimonials) ──────────── */
+  const sbApi = window.CREATIVE_SPARX_SUPABASE;
+  if (sbApi?.isConfigured && sbApi.fetchPublicTable) {
+    /* Sync NGN/USD prices on Pricing.dc.html from public.packages */
+    const priceCards = [...document.querySelectorAll('.pc')];
+    if (priceCards.length) {
+      sbApi.fetchPublicTable('packages', 'is_active=eq.true&select=name,price_ngn,price_usd,compare_ngn,compare_usd')
+        .then((rows) => {
+          if (!rows.length) return;
+          const byName = new Map(rows.map((r) => [String(r.name || '').trim().toLowerCase(), r]));
+          priceCards.forEach((card) => {
+            const title = card.querySelector('h3')?.textContent?.trim().toLowerCase();
+            const row = title ? byName.get(title) : null;
+            if (!row) return;
+            const nEl = card.querySelector('.pv .n');
+            const uEl = card.querySelector('.pv .u');
+            if (nEl && row.price_ngn != null) {
+              const strike = row.compare_ngn ? `<s>₦${Number(row.compare_ngn).toLocaleString()}</s> ` : '';
+              nEl.innerHTML = `${strike}₦${Number(row.price_ngn).toLocaleString()}`;
+            }
+            if (uEl && row.price_usd != null) {
+              const strike = row.compare_usd ? `<s>$${Number(row.compare_usd).toLocaleString()}</s> ` : '';
+              uEl.innerHTML = `${strike}$${Number(row.price_usd).toLocaleString()}`;
+            }
+          });
+        });
+    }
+
+    /* Render published testimonials from public.testimonials if present */
+    const tGrid = document.querySelector('.testimonials-grid');
+    if (tGrid) {
+      sbApi.fetchPublicTable('testimonials', 'is_published=eq.true&order=sort_order.asc&select=tag_label,quote,author_name,author_role,avatar_initials,is_dark')
+        .then((rows) => {
+          if (!rows.length) return;
+          const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+          tGrid.innerHTML = rows.map((t, i) => {
+            const dark = t.is_dark || i === 0;
+            return `
+              <article class="t-card${dark ? ' is-dark' : ''}">
+                <div class="t-card-top"><span class="t-pill">${esc(t.tag_label)}</span></div>
+                <p class="t-quote">“${esc(t.quote)}”</p>
+                <div class="t-author">
+                  <span class="t-avatar"${dark ? '' : ' style="background:#111111"'} aria-hidden="true">${esc(t.avatar_initials)}</span>
+                  <div><b>${esc(t.author_name)}</b><span>${esc(t.author_role)}</span></div>
+                </div>
+              </article>`;
+          }).join('');
+        });
+    }
   }
 
   /* ── Service param pre-select ──────────────────────────────────── */
