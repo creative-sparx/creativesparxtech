@@ -2502,3 +2502,39 @@ body.cs-open .wa-widget {
     font-size: 13.5px;
   }
 }
+
+/* ── Unified 4-Petal Brand Lockup (matches Studio OS Admin) ──────── */
+a[aria-label="Creative Sparx Studio home"].has-petal-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+  font-size: clamp(19px, 2vw, 23px) !important;
+  line-height: 1 !important;
+  letter-spacing: -0.03em !important;
+}
+
+.brand-petal-mark {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.brand-lockup-text {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.24em;
+}
+
+@media (max-width: 560px) {
+  a[aria-label="Creative Sparx Studio home"].has-petal-lockup {
+    gap: 8px;
+    font-size: 18px !important;
+  }
+
+  .brand-petal-mark {
+    width: 24px;
+    height: 24px;
+  }
+}

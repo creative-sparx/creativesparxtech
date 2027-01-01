@@ -1907,16 +1907,35 @@
       });
     });
 
+    let activePlanMeta = null;
+
     const openWhatsApp = () => {
       const msg = input.value.trim() || "Hi Creative Sparx Studio, I'd like to start a project.";
       const selectedChip = waWidget.querySelector('.wa-chip.is-selected');
+      const services = activePlanMeta?.plan
+        ? [activePlanMeta.plan]
+        : (selectedChip ? [selectedChip.dataset.waTopic] : []);
       window.CREATIVE_SPARX_SUPABASE?.logLead({
         source: 'whatsapp_widget',
         channel: 'whatsapp',
-        services: selectedChip ? [selectedChip.dataset.waTopic] : [],
+        services,
+        budget: activePlanMeta?.price || null,
         message: msg
       });
       window.open(`https://wa.me/2349161826203?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    };
+
+    window.CREATIVE_SPARX_WA = {
+      openWithPlan: (plan, price, billing = '') => {
+        activePlanMeta = { plan, price };
+        chips.forEach((item) => item.classList.remove('is-selected'));
+        const pricePart = price ? ` (${price}${billing ? ' ' + billing : ''})` : '';
+        input.value = `Hi Creative Sparx! I'd like to go with the ${plan} package${pricePart}. Here's a quick note about my project: `;
+        setWaOpen(true);
+        try {
+          input.setSelectionRange(input.value.length, input.value.length);
+        } catch { /* ignore */ }
+      }
     };
 
     sendBtn.addEventListener('click', openWhatsApp);
@@ -1931,10 +1950,10 @@
   /* ── Live Supabase hydration (Pricing & Testimonials) ──────────── */
   const sbApi = window.CREATIVE_SPARX_SUPABASE;
   if (sbApi?.isConfigured && sbApi.fetchPublicTable) {
-    /* Sync NGN/USD prices on Pricing.dc.html from public.packages */
+    /* Sync NGN/USD prices & active state on Pricing.dc.html from public.packages */
     const priceCards = [...document.querySelectorAll('.pc')];
     if (priceCards.length) {
-      sbApi.fetchPublicTable('packages', 'is_active=eq.true&select=name,price_ngn,price_usd,compare_ngn,compare_usd')
+      sbApi.fetchPublicTable('packages', 'select=name,price_ngn,price_usd,compare_ngn,compare_usd,is_active')
         .then((rows) => {
           if (!rows.length) return;
           const byName = new Map(rows.map((r) => [String(r.name || '').trim().toLowerCase(), r]));
@@ -1942,6 +1961,11 @@
             const title = card.querySelector('h3')?.textContent?.trim().toLowerCase();
             const row = title ? byName.get(title) : null;
             if (!row) return;
+            if (row.is_active === false) {
+              card.hidden = true;
+              return;
+            }
+            card.hidden = false;
             const nEl = card.querySelector('.pv .n');
             const uEl = card.querySelector('.pv .u');
             if (nEl && row.price_ngn != null) {
@@ -1954,6 +1978,28 @@
             }
           });
         });
+
+      /* One-tap plan selection: open WhatsApp quick-chat pre-filled with plan + live price */
+      priceCards.forEach((card) => {
+        const cta = card.querySelector('a.btn');
+        if (!cta) return;
+        cta.addEventListener('click', (event) => {
+          if (!window.CREATIVE_SPARX_WA?.openWithPlan) return;
+          event.preventDefault();
+          const plan = card.querySelector('h3')?.textContent?.trim() || 'Selected Plan';
+          const isUsd = Boolean(document.getElementById('cu')?.checked);
+          const priceSpan = card.querySelector(isUsd ? '.pv .u' : '.pv .n');
+          // Clone without strike-through <s> so only the active price is quoted
+          let priceText = '';
+          if (priceSpan) {
+            const clone = priceSpan.cloneNode(true);
+            clone.querySelectorAll('s').forEach((s) => s.remove());
+            priceText = clone.textContent.replace(/\s+/g, ' ').trim();
+          }
+          const billing = card.querySelector('.pv small')?.textContent?.trim() || '';
+          window.CREATIVE_SPARX_WA.openWithPlan(plan, priceText, billing);
+        });
+      });
     }
 
     /* Render published testimonials from public.testimonials if present */
@@ -1977,6 +2023,31 @@
           }).join('');
         });
     }
+  }
+
+  /* ── Unified 4-petal lockup beside wordmark (matches admin.html) ── */
+  const homeLogo = document.querySelector('header a[aria-label="Creative Sparx Studio home"]');
+  if (homeLogo && !homeLogo.querySelector('.brand-petal-mark')) {
+    const lines = [...homeLogo.querySelectorAll('.brand-line')];
+    const petalSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    petalSvg.setAttribute('class', 'brand-petal-mark');
+    petalSvg.setAttribute('viewBox', '0 0 176 176');
+    petalSvg.setAttribute('aria-hidden', 'true');
+    petalSvg.innerHTML =
+      '<path d="M0 0H40A40 40 0 0 1 80 40A40 40 0 0 1 40 80A40 40 0 0 1 0 40Z" fill="#D44001"/>' +
+      '<path transform="translate(176 0) scale(-1 1)" d="M0 0H40A40 40 0 0 1 80 40A40 40 0 0 1 40 80A40 40 0 0 1 0 40Z" fill="currentColor"/>' +
+      '<path transform="translate(0 176) scale(1 -1)" d="M0 0H40A40 40 0 0 1 80 40A40 40 0 0 1 40 80A40 40 0 0 1 0 40Z" fill="currentColor"/>' +
+      '<path transform="translate(176 176) scale(-1 -1)" d="M0 0H40A40 40 0 0 1 80 40A40 40 0 0 1 40 80A40 40 0 0 1 0 40Z" fill="#D44001"/>';
+    if (lines.length) {
+      const textWrap = document.createElement('span');
+      textWrap.className = 'brand-lockup-text';
+      lines.forEach((line) => textWrap.append(line));
+      homeLogo.innerHTML = '';
+      homeLogo.append(petalSvg, textWrap);
+    } else {
+      homeLogo.prepend(petalSvg);
+    }
+    homeLogo.classList.add('has-petal-lockup');
   }
 
   /* ── Service param pre-select ──────────────────────────────────── */

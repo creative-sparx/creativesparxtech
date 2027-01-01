@@ -949,7 +949,10 @@
               const target = leadsCache.find((x) => x.id === id);
               if (target) target.internal_notes = note;
               btn.textContent = 'Saved ✓';
+              toast('Lead note saved');
               setTimeout(() => { btn.textContent = 'Save note'; }, 1400);
+            } else {
+              toast(`Failed to save note: ${error.message}`, true);
             }
           });
         });
@@ -964,6 +967,10 @@
               if (target) target.status = status;
               document.getElementById('kpi-new').textContent = leadsCache.filter((x) => x.status === 'new').length;
               renderLeads();
+              toast(`Lead moved to ${status}`);
+            } else {
+              toast(`Status update failed: ${error.message}`, true);
+              renderLeads();
             }
           });
         });
@@ -972,7 +979,12 @@
           btn.addEventListener('click', async () => {
             if (!confirm('Delete this lead?')) return;
             const { error } = await sb.from('leads').delete().eq('id', btn.dataset.deleteLead);
-            if (!error) loadAll();
+            if (!error) {
+              toast('Lead deleted');
+              loadAll();
+            } else {
+              toast(`Delete failed: ${error.message}`, true);
+            }
           });
         });
       };
@@ -1371,16 +1383,26 @@
 
         document.querySelectorAll('[data-toggle-project]').forEach((btn) => {
           btn.addEventListener('click', async () => {
-            await sb.from('projects').update({ is_published: btn.dataset.next === 'true' }).eq('id', btn.dataset.toggleProject);
-            loadAll();
+            const { error } = await sb.from('projects').update({ is_published: btn.dataset.next === 'true' }).eq('id', btn.dataset.toggleProject);
+            if (!error) {
+              toast(btn.dataset.next === 'true' ? 'Project published' : 'Project moved to draft');
+              loadAll();
+            } else {
+              toast(`Update failed: ${error.message}`, true);
+            }
           });
         });
 
         document.querySelectorAll('[data-delete-project]').forEach((btn) => {
           btn.addEventListener('click', async () => {
             if (!confirm('Delete this project?')) return;
-            await sb.from('projects').delete().eq('id', btn.dataset.deleteProject);
-            loadAll();
+            const { error } = await sb.from('projects').delete().eq('id', btn.dataset.deleteProject);
+            if (!error) {
+              toast('Project deleted');
+              loadAll();
+            } else {
+              toast(`Delete failed: ${error.message}`, true);
+            }
           });
         });
 
@@ -1398,6 +1420,10 @@
                   <div class="field" style="margin:0"><label>NGN (₦)</label><input type="number" data-pkg-ngn="${esc(pkg.id)}" value="${esc(pkg.price_ngn ?? '')}"></div>
                   <div class="field" style="margin:0"><label>USD ($)</label><input type="number" data-pkg-usd="${esc(pkg.id)}" value="${esc(pkg.price_usd ?? '')}"></div>
                 </div>
+                <div class="form-row">
+                  <div class="field" style="margin:0"><label>Strike-through NGN (optional)</label><input type="number" data-pkg-cngn="${esc(pkg.id)}" value="${esc(pkg.compare_ngn ?? '')}" placeholder="e.g. 200000"></div>
+                  <div class="field" style="margin:0"><label>Strike-through USD (optional)</label><input type="number" data-pkg-cusd="${esc(pkg.id)}" value="${esc(pkg.compare_usd ?? '')}" placeholder="e.g. 135"></div>
+                </div>
                 <div class="card-actions">
                   <button class="btn sm primary" data-save-pkg="${esc(pkg.id)}">Save price</button>
                   <button class="btn sm" data-toggle-pkg="${esc(pkg.id)}" data-next="${!pkg.is_active}">${pkg.is_active ? 'Hide' : 'Show'}</button>
@@ -1410,16 +1436,36 @@
             const id = btn.dataset.savePkg;
             const ngn = document.querySelector(`[data-pkg-ngn="${id}"]`).value;
             const usd = document.querySelector(`[data-pkg-usd="${id}"]`).value;
-            await sb.from('packages').update({ price_ngn: ngn ? Number(ngn) : null, price_usd: usd ? Number(usd) : null }).eq('id', id);
-            btn.textContent = 'Saved ✓';
-            setTimeout(() => { btn.textContent = 'Save price'; }, 1400);
+            const cngn = document.querySelector(`[data-pkg-cngn="${id}"]`).value;
+            const cusd = document.querySelector(`[data-pkg-cusd="${id}"]`).value;
+            btn.disabled = true;
+            const { error } = await sb.from('packages').update({
+              price_ngn: ngn !== '' ? Number(ngn) : null,
+              price_usd: usd !== '' ? Number(usd) : null,
+              compare_ngn: cngn !== '' ? Number(cngn) : null,
+              compare_usd: cusd !== '' ? Number(cusd) : null
+            }).eq('id', id);
+            btn.disabled = false;
+            if (!error) {
+              btn.textContent = 'Saved ✓';
+              toast('Price updated on live site');
+              setTimeout(() => { btn.textContent = 'Save price'; }, 1400);
+            } else {
+              toast(`Price update failed: ${error.message}`, true);
+            }
           });
         });
 
         document.querySelectorAll('[data-toggle-pkg]').forEach((btn) => {
           btn.addEventListener('click', async () => {
-            await sb.from('packages').update({ is_active: btn.dataset.next === 'true' }).eq('id', btn.dataset.togglePkg);
-            loadAll();
+            const next = btn.dataset.next === 'true';
+            const { error } = await sb.from('packages').update({ is_active: next }).eq('id', btn.dataset.togglePkg);
+            if (!error) {
+              toast(next ? 'Package visible on pricing page' : 'Package hidden from pricing page');
+              loadAll();
+            } else {
+              toast(`Toggle failed: ${error.message}`, true);
+            }
           });
         });
 
@@ -1443,8 +1489,13 @@
         document.querySelectorAll('[data-delete-test]').forEach((btn) => {
           btn.addEventListener('click', async () => {
             if (!confirm('Delete this testimonial?')) return;
-            await sb.from('testimonials').delete().eq('id', btn.dataset.deleteTest);
-            loadAll();
+            const { error } = await sb.from('testimonials').delete().eq('id', btn.dataset.deleteTest);
+            if (!error) {
+              toast('Testimonial deleted');
+              loadAll();
+            } else {
+              toast(`Delete failed: ${error.message}`, true);
+            }
           });
         });
       };
@@ -1623,7 +1674,10 @@
         if (!error) {
           e.target.reset();
           e.target.hidden = true;
+          toast('Lead added');
           loadAll();
+        } else {
+          toast(`Failed to add lead: ${error.message}`, true);
         }
       });
       document.getElementById('btn-toggle-project-form').addEventListener('click', () => {
@@ -1740,7 +1794,10 @@
         if (!error) {
           e.target.reset();
           e.target.hidden = true;
+          toast('Testimonial saved');
           loadAll();
+        } else {
+          toast(`Failed to save testimonial: ${error.message}`, true);
         }
       });
 
