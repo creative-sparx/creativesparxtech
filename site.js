@@ -2082,10 +2082,18 @@
             const extraMedia = mediaByPid.get(p.id) || [];
             if (extraMedia.length) {
               const layoutMap = { full: 'full', half: 'split', triptych: 'triptych', mosaic: 'mosaic' };
-              const appended = extraMedia.map((m) => ({
-                layout: layoutMap[m.layout_hint] || 'full',
-                items: [{ src: m.media_url, cap: m.caption || m.alt_text || '' }]
-              }));
+              const maxPerRow = { full: 1, split: 2, triptych: 3, mosaic: 2 };
+              const appended = [];
+              extraMedia.forEach((m) => {
+                const layout = layoutMap[m.layout_hint] || 'full';
+                const item = { src: m.media_url, cap: m.caption || m.alt_text || '' };
+                const prev = appended[appended.length - 1];
+                if (prev && prev.layout === layout && prev.items.length < (maxPerRow[layout] || 1)) {
+                  prev.items.push(item);
+                } else {
+                  appended.push({ layout, items: [item] });
+                }
+              });
               c.rows = [...(c.rows || []), ...appended];
             }
           });

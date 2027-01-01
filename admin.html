@@ -1723,21 +1723,89 @@
           itemsEl.innerHTML = '<div class="empty">Loading gallery…</div>';
           const { data } = await sb.from('project_media').select('*').eq('project_id', projectId).order('sort_order', { ascending: true });
           const media = data || [];
+          const layoutLabel = { full: 'Full width', half: 'Half (2-col)', triptych: 'Triptych (3-col)', mosaic: 'Mosaic' };
           itemsEl.innerHTML = media.length
-            ? media.map((m) => `
-                <article class="card">
-                  <img src="${esc(m.media_url)}" alt="${esc(m.alt_text || m.caption || '')}" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:10px;background:#0d0d0d" loading="lazy">
-                  <div class="card-meta">${esc(m.layout_hint)}${m.caption ? ' · ' + esc(m.caption) : ''}</div>
-                  <div class="card-actions">
-                    <button class="btn sm danger" data-delete-media="${esc(m.id)}">Remove</button>
+            ? media.map((m, idx) => `
+                <article class="card" style="gap:10px">
+                  <div style="position:relative">
+                    <img src="${esc(m.media_url)}" alt="${esc(m.alt_text || m.caption || '')}" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:10px;background:#0d0d0d;display:block" loading="lazy">
+                    <span class="badge info" style="position:absolute;top:8px;left:8px;backdrop-filter:blur(8px);background:rgba(17,17,17,.78);color:#fff">#${idx + 1} · ${esc(layoutLabel[m.layout_hint] || m.layout_hint)}</span>
+                  </div>
+                  <div class="field" style="margin:0">
+                    <label style="font-size:11px;color:var(--muted)">Caption</label>
+                    <input type="text" data-media-cap="${esc(m.id)}" value="${esc(m.caption || '')}" placeholder="Optional caption…">
+                  </div>
+                  <div class="card-actions" style="justify-content:space-between">
+                    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+                      <button class="btn sm" type="button" data-move-media="${esc(m.id)}" data-dir="-1" ${idx === 0 ? 'disabled style="opacity:.35;cursor:not-allowed"' : ''} title="Move earlier">↑</button>
+                      <button class="btn sm" type="button" data-move-media="${esc(m.id)}" data-dir="1" ${idx === media.length - 1 ? 'disabled style="opacity:.35;cursor:not-allowed"' : ''} title="Move later">↓</button>
+                      <select data-media-layout="${esc(m.id)}" aria-label="Image layout">
+                        <option value="full" ${m.layout_hint === 'full' ? 'selected' : ''}>Full width</option>
+                        <option value="half" ${m.layout_hint === 'half' ? 'selected' : ''}>Half (2-col)</option>
+                        <option value="triptych" ${m.layout_hint === 'triptych' ? 'selected' : ''}>Triptych (3-col)</option>
+                        <option value="mosaic" ${m.layout_hint === 'mosaic' ? 'selected' : ''}>Mosaic</option>
+                      </select>
+                    </div>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap">
+                      <button class="btn sm primary" type="button" data-save-media="${esc(m.id)}">Save</button>
+                      <button class="btn sm danger" type="button" data-delete-media="${esc(m.id)}">Remove</button>
+                    </div>
                   </div>
                 </article>`).join('')
-            : '<div class="empty">No gallery images uploaded yet.</div>';
+            : '<div class="empty">No gallery images uploaded yet. Upload one or more images above to arrange your case study.</div>';
+
+          itemsEl.querySelectorAll('[data-save-media]').forEach((sbtn) => {
+            sbtn.addEventListener('click', async () => {
+              const id = sbtn.dataset.saveMedia;
+              const caption = itemsEl.querySelector(`[data-media-cap="${id}"]`).value.trim();
+              const layout_hint = itemsEl.querySelector(`[data-media-layout="${id}"]`).value;
+              const { error } = await sb.from('project_media').update({ caption, alt_text: caption, layout_hint }).eq('id', id);
+              if (!error) {
+                toast('Image updated');
+                loadGallery(projectId);
+              } else toast(`Save failed: ${error.message}`, true);
+            });
+          });
+
+          itemsEl.querySelectorAll('[data-media-layout]').forEach((sel) => {
+            sel.addEventListener('change', async () => {
+              const id = sel.dataset.mediaLayout;
+              const { error } = await sb.from('project_media').update({ layout_hint: sel.value }).eq('id', id);
+              if (!error) {
+                toast(`Layout → ${layoutLabel[sel.value] || sel.value}`);
+                loadGallery(projectId);
+              } else toast(`Layout update failed: ${error.message}`, true);
+            });
+          });
+
+          itemsEl.querySelectorAll('[data-move-media]').forEach((mbtn) => {
+            mbtn.addEventListener('click', async () => {
+              const id = mbtn.dataset.moveMedia;
+              const dir = Number(mbtn.dataset.dir);
+              const idx = media.findIndex((x) => x.id === id);
+              const swapIdx = idx + dir;
+              if (idx < 0 || swapIdx < 0 || swapIdx >= media.length) return;
+              // Reindex cleanly so sort_order values are always unique
+              const reordered = [...media];
+              const [moved] = reordered.splice(idx, 1);
+              reordered.splice(swapIdx, 0, moved);
+              const updates = reordered.map((row, i) => sb.from('project_media').update({ sort_order: (i + 1) * 10 }).eq('id', row.id));
+              const results = await Promise.all(updates);
+              const failed = results.find((r) => r.error);
+              if (failed) toast(`Reorder failed: ${failed.error.message}`, true);
+              else toast('Order updated');
+              loadGallery(projectId);
+            });
+          });
+
           itemsEl.querySelectorAll('[data-delete-media]').forEach((dbtn) => {
             dbtn.addEventListener('click', async () => {
               if (!confirm('Remove this image from the gallery?')) return;
-              await sb.from('project_media').delete().eq('id', dbtn.dataset.deleteMedia);
-              loadGallery(projectId);
+              const { error } = await sb.from('project_media').delete().eq('id', dbtn.dataset.deleteMedia);
+              if (!error) {
+                toast('Image removed');
+                loadGallery(projectId);
+              } else toast(`Remove failed: ${error.message}`, true);
             });
           });
           galleryBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
