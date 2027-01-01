@@ -273,6 +273,102 @@
     .badge.new { background: rgba(212, 64, 1, .22); color: #ffb08e }
     .badge.contacted, .badge.quoted { background: rgba(245, 158, 11, .2); color: #fcd34d }
     .badge.won { background: rgba(34, 197, 94, .2); color: #86efac }
+    .badge.lost { background: rgba(248, 113, 113, .18); color: #fca5a5 }
+    .badge.info { background: rgba(59, 130, 246, .2); color: #93c5fd }
+
+    /* Prospecting / Scouting */
+    .scout-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .scout-kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+    .scout-kpi span { display: block; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+    .scout-kpi b { display: block; font: 800 22px/1.2 Poppins, sans-serif; margin-top: 6px }
+    .scout-kpi.ok b { color: #86efac }
+    .scout-kpi.warn b { color: #fcd34d }
+    .scout-kpi.bad b { color: #fca5a5 }
+
+    .scout-settings {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+      gap: 12px;
+      align-items: end;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+    .scout-settings .field { margin: 0 }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: var(--surface);
+      margin-bottom: 22px;
+    }
+    .scout-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 480px;
+    }
+    .scout-table th, .scout-table td {
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255,255,255,.06);
+    }
+    .scout-table th {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--muted);
+      font-weight: 600;
+      background: rgba(255,255,255,.02);
+    }
+    .scout-table tr:last-child td { border-bottom: none; font-weight: 700 }
+
+    .dork-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #0d0d0d;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .dork-query {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      color: #ffd7c6;
+      background: rgba(212, 64, 1, .08);
+      border: 1px solid rgba(212, 64, 1, .22);
+      border-radius: 10px;
+      padding: 9px 11px;
+      word-break: break-word;
+    }
+    .checklist {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 18px;
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--muted);
+    }
+    .checklist summary { cursor: pointer; font-weight: 600; color: #fff }
+    .checklist ol { margin: 10px 0 0; padding-left: 18px }
+    .prospect-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 13px }
+    .prospect-detail { background: #0d0d0d; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px }
+    .prospect-detail small { display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 4px }
 
     .msg-box {
       background: #0d0d0d;
@@ -327,10 +423,12 @@
     }
 
     @media (max-width: 900px) {
-      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) }
-      .grid-2, .form-row { grid-template-columns: 1fr }
+      .kpis, .scout-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+      .grid-2, .form-row, .prospect-grid { grid-template-columns: 1fr }
+      .scout-settings { grid-template-columns: 1fr 1fr }
     }
     @media (max-width: 560px) {
+      .scout-settings { grid-template-columns: 1fr }
       .topbar { border-radius: 20px; padding: 12px 14px; top: 8px }
       .brand { font-size: 16px; gap: 9px }
       .brand small { display: none }
@@ -358,6 +456,7 @@
         <span>creative sparx <small>Studio OS</small></span>
       </a>
       <div class="topbar-actions">
+        <span class="badge info" id="role-badge" hidden></span>
         <a class="btn sm" href="./index.html">← View site</a>
         <button class="btn sm danger" id="btn-signout" type="button" hidden>Sign out</button>
       </div>
@@ -403,6 +502,7 @@
 
       <nav class="tabs" role="tablist">
         <button class="tab is-active" data-tab="leads" role="tab">Leads Pipeline</button>
+        <button class="tab" data-tab="prospecting" role="tab">IG Prospecting</button>
         <button class="tab" data-tab="projects" role="tab">Projects</button>
         <button class="tab" data-tab="packages" role="tab">Packages</button>
         <button class="tab" data-tab="testimonials" role="tab">Testimonials</button>
@@ -445,6 +545,152 @@
           <button class="btn primary" type="submit">Save lead</button>
         </form>
         <div class="grid" id="leads-list"></div>
+      </section>
+
+      <!-- IG Prospecting tab -->
+      <section class="panel" id="tab-prospecting">
+        <div class="notice" id="prospects-missing-notice" hidden style="margin:0 0 18px">
+          Run the new <strong>Section 11 (IG Prospecting Tracker)</strong> SQL from <code>supabase/schema.sql</code> in your Supabase SQL Editor to save prospects and goals online. The Dork Generator below works right away!
+        </div>
+
+        <div class="toolbar">
+          <h2 class="d" style="font-size:22px">30-Day Client Scouting</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn primary sm" id="btn-toggle-prospect-form">+ Add prospect</button>
+            <button class="btn sm" id="btn-export-prospects">Export CSV</button>
+          </div>
+        </div>
+
+        <!-- Editable scouting settings -->
+        <form class="scout-settings" id="scout-settings-form">
+          <div class="field"><label for="scout-start">Day 1 (start date)</label><input id="scout-start" name="start_date" type="date" value="2026-11-13"></div>
+          <div class="field"><label for="scout-target">Target messages (30 days)</label><input id="scout-target" name="target_messages" type="number" min="1" value="300"></div>
+          <div class="field"><label for="scout-daily">Daily message goal</label><input id="scout-daily" name="daily_goal" type="number" min="1" value="10"></div>
+          <button class="btn sm primary" type="submit" style="min-height:42px">Save goals</button>
+        </form>
+
+        <!-- Scouting KPIs -->
+        <div class="scout-kpis">
+          <div class="scout-kpi"><span>Prospects found</span><b id="sk-found">0</b></div>
+          <div class="scout-kpi"><span>Messages sent</span><b id="sk-sent">0</b></div>
+          <div class="scout-kpi"><span>Replies</span><b id="sk-replies">0</b></div>
+          <div class="scout-kpi"><span>Reply rate</span><b id="sk-rate">0.0%</b></div>
+          <div class="scout-kpi"><span>Progress to target</span><b id="sk-progress">0.0%</b></div>
+          <div class="scout-kpi ok"><span>Deposits (NGN)</span><b id="sk-deposits">₦0</b></div>
+          <div class="scout-kpi"><span>Due by today</span><b id="sk-due">0</b></div>
+          <div class="scout-kpi" id="sk-pace-card"><span>Ahead / behind pace</span><b id="sk-pace">0</b></div>
+        </div>
+
+        <!-- Weekly breakdown -->
+        <div class="table-wrap">
+          <table class="scout-table">
+            <thead>
+              <tr><th>Week</th><th>Starts</th><th>Ends</th><th>Messages sent</th><th>Replies</th></tr>
+            </thead>
+            <tbody id="scout-weeks-body"></tbody>
+          </table>
+        </div>
+
+        <!-- Add / Edit Prospect form -->
+        <form class="modal-form" id="prospect-form" hidden>
+          <input type="hidden" name="id">
+          <div class="card-head" style="margin-bottom:14px">
+            <h3 class="d" style="font-size:18px" id="prospect-form-title">New IG Prospect</h3>
+            <button class="btn sm" type="button" id="btn-cancel-prospect">Cancel</button>
+          </div>
+          <div class="form-row">
+            <div class="field"><label>Business Name *</label><input name="business_name" placeholder="e.g. Glow Skincare NG" required></div>
+            <div class="field"><label>IG Handle</label><input name="ig_handle" placeholder="@glowskincare"></div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label>Profile Link</label><input name="profile_link" type="url" placeholder="https://instagram.com/..."></div>
+            <div class="field"><label>Date Found</label><input name="date_found" type="date"></div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label>Niche</label><input name="niche" placeholder="Skincare, Fashion, Art..."></div>
+            <div class="field"><label>Location</label><input name="location" placeholder="Lagos, Abuja..."></div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label>Followers</label><input name="followers" type="number" min="0" placeholder="4200"></div>
+            <div class="field"><label>Has Website?</label>
+              <select name="has_website"><option value="No">No</option><option value="Linktree">Linktree / WA only</option><option value="Yes">Yes</option><option value="Unknown">Unknown</option></select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label>Problem Noticed</label><textarea name="problem_noticed" style="min-height:70px" placeholder="Specific gap (e.g. sells only via DM, no checkout)"></textarea></div>
+            <div class="field"><label>Fix Idea / Mockup</label><textarea name="fix_idea" style="min-height:70px" placeholder="Your proposed solution"></textarea></div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label>Status</label>
+              <select name="status">
+                <option value="To Message">To Message</option>
+                <option value="Messaged">Messaged</option>
+                <option value="Replied">Replied</option>
+                <option value="Form Sent">Form Sent</option>
+                <option value="Quote Sent">Quote Sent</option>
+                <option value="Deposit Paid">Deposit Paid</option>
+                <option value="Won">Won</option>
+                <option value="Lost">Lost</option>
+                <option value="Not a Fit">Not a Fit</option>
+              </select>
+            </div>
+            <div class="field"><label>Replied?</label>
+              <select name="replied"><option value="Pending">Pending</option><option value="Yes">Yes</option><option value="No">No</option></select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label>Date Messaged</label><input name="date_messaged" type="date"></div>
+            <div class="field"><label>Date Replied</label><input name="date_replied" type="date"></div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label>Follow-up Date</label><input name="follow_up_date" type="date"></div>
+            <div class="field"><label>Deposit Paid (NGN)</label><input name="deposit_paid_ngn" type="number" min="0" value="0"></div>
+          </div>
+          <div class="field"><label>Notes</label><textarea name="notes" style="min-height:66px" placeholder="Any extra context..."></textarea></div>
+          <button class="btn primary" type="submit" id="prospect-submit-btn">Save prospect</button>
+        </form>
+
+        <!-- Prospects filters & search -->
+        <div class="toolbar">
+          <div class="filters" id="prospect-filters">
+            <button class="chip is-active" data-pstatus="all">All</button>
+            <button class="chip" data-pstatus="followup">Follow-ups due</button>
+            <button class="chip" data-pstatus="To Message">To Message</button>
+            <button class="chip" data-pstatus="Messaged">Messaged</button>
+            <button class="chip" data-pstatus="Replied">Replied</button>
+            <button class="chip" data-pstatus="Form Sent">Form Sent</button>
+            <button class="chip" data-pstatus="Quote Sent">Quote Sent</button>
+            <button class="chip" data-pstatus="Deposit Paid">Deposit Paid</button>
+            <button class="chip" data-pstatus="Won">Won</button>
+            <button class="chip" data-pstatus="Lost">Lost</button>
+            <button class="chip" data-pstatus="Not a Fit">Not a Fit</button>
+          </div>
+          <input class="search-input" id="prospect-search" type="search" placeholder="Search prospects (name, handle, niche, problem…)">
+        </div>
+
+        <div class="grid" id="prospects-list" style="margin-bottom:28px"></div>
+
+        <!-- Google Dork Generator -->
+        <div class="modal-form">
+          <h3 class="d" style="font-size:20px;margin-bottom:6px">Google Dork Generator (Instagram)</h3>
+          <p style="font-size:13.5px;color:var(--muted);margin-bottom:16px">Edit your niche, location, or keyword — queries update instantly with one-click copy and Google search.</p>
+          <div class="form-row" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:16px">
+            <div class="field" style="margin:0"><label for="dork-niche">Niche keyword</label><input id="dork-niche" value="skincare" placeholder="e.g. skincare, fashion, bakery"></div>
+            <div class="field" style="margin:0"><label for="dork-location">Location</label><input id="dork-location" value="Lagos" placeholder="e.g. Lagos, Abuja, London"></div>
+            <div class="field" style="margin:0"><label for="dork-extra">Extra keyword</label><input id="dork-extra" value="brand" placeholder="e.g. brand, studio, boutique"></div>
+          </div>
+          <div class="grid grid-2" id="dork-list" style="margin-bottom:16px"></div>
+          <details class="checklist">
+            <summary>How to qualify a result in 60 seconds</summary>
+            <ol>
+              <li>Open the profile. Is the page active (posted in the last 2 weeks) with real engagement?</li>
+              <li>Check the bio link. No website, a Linktree, or a WhatsApp link = a fixable gap.</li>
+              <li>Write down ONE specific problem (weak logo, inconsistent feed, no checkout, unclear offer).</li>
+              <li>Skip dead pages, personal accounts, and resellers of someone else's products.</li>
+            </ol>
+            <p style="margin-top:10px">Tip: Google doesn't index every profile — also use Instagram search &amp; hashtags like <code>#lagosskincare</code>. Adding <code>after:2025</code> favors fresh results.</p>
+          </details>
+        </div>
       </section>
 
       <!-- Projects tab -->
@@ -555,10 +801,36 @@
       }
 
       const sb = api.getClient();
+      let currentRole = 'admin';
+      const isMod = () => currentRole === 'moderator';
       let leadsCache = [];
       let projectsCache = [];
+      let prospectsCache = [];
+      let scoutSettings = { start_date: '2026-11-13', target_messages: 300, daily_goal: 10 };
+      let prospectsReady = true;
       let leadFilter = 'all';
       let leadQuery = '';
+      let prospectFilter = 'all';
+      let prospectQuery = '';
+
+      const todayIso = () => new Date().toISOString().slice(0, 10);
+      const addDaysIso = (iso, days) => {
+        const d = new Date(`${iso}T00:00:00`);
+        d.setDate(d.getDate() + days);
+        return d.toISOString().slice(0, 10);
+      };
+      const fmtShortDate = (iso) => {
+        if (!iso) return '—';
+        const d = new Date(`${iso}T00:00:00`);
+        return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
+      };
+      const statusBadgeCls = (st) => {
+        if (['Won', 'Deposit Paid'].includes(st)) return 'won';
+        if (['Lost', 'Not a Fit'].includes(st)) return 'lost';
+        if (['Replied', 'Form Sent', 'Quote Sent'].includes(st)) return 'contacted';
+        if (st === 'Messaged') return 'info';
+        return 'new';
+      };
 
       const toast = (text, isErr = false) => {
         const stack = document.getElementById('toast-stack');
@@ -588,6 +860,37 @@
         authView.hidden = signedIn;
         appView.hidden = !signedIn;
         signOutBtn.hidden = !signedIn;
+      };
+
+      const applyRoleUI = () => {
+        const badge = document.getElementById('role-badge');
+        if (badge) {
+          badge.textContent = currentRole.toUpperCase();
+          badge.hidden = false;
+        }
+        const mod = isMod();
+        ['projects', 'packages', 'testimonials'].forEach((name) => {
+          const tab = document.querySelector(`.tab[data-tab="${name}"]`);
+          const panel = document.getElementById(`tab-${name}`);
+          if (tab) tab.hidden = mod;
+          if (panel && mod) panel.classList.remove('is-active');
+        });
+        const kpiProj = document.getElementById('kpi-projects')?.closest('.kpi');
+        const kpiPkg = document.getElementById('kpi-packages')?.closest('.kpi');
+        if (kpiProj) kpiProj.hidden = mod;
+        if (kpiPkg) kpiPkg.hidden = mod;
+        const settingsForm = document.getElementById('scout-settings-form');
+        if (settingsForm) {
+          settingsForm.querySelectorAll('input').forEach((inp) => { inp.readOnly = mod; });
+          const saveBtn = settingsForm.querySelector('button[type="submit"]');
+          if (saveBtn) saveBtn.hidden = mod;
+        }
+        if (mod) {
+          const activeTab = document.querySelector('.tab.is-active');
+          if (activeTab && activeTab.hidden) {
+            document.querySelector('.tab[data-tab="leads"]')?.click();
+          }
+        }
       };
 
       const renderLeads = () => {
@@ -632,7 +935,7 @@
                 <button class="btn sm" data-save-note="${esc(l.id)}">Save note</button>
                 <a class="btn sm primary" href="${waHref}" target="_blank" rel="noopener">Reply on WhatsApp</a>
                 ${l.email ? `<a class="btn sm" href="mailto:${esc(l.email)}">Email</a>` : ''}
-                <button class="btn sm danger" data-delete-lead="${esc(l.id)}">Delete</button>
+                ${!isMod() ? `<button class="btn sm danger" data-delete-lead="${esc(l.id)}">Delete</button>` : ''}
               </div>
             </article>`;
         }).join('');
@@ -674,12 +977,275 @@
         });
       };
 
+      const renderDorks = () => {
+        const niche = (document.getElementById('dork-niche').value || 'skincare').trim();
+        const loc = (document.getElementById('dork-location').value || 'Lagos').trim();
+        const extra = (document.getElementById('dork-extra').value || 'brand').trim();
+        const tail = '-inurl:/p/ -inurl:/reel/ -inurl:/explore/';
+        const defs = [
+          { title: 'Sells through DMs', q: `site:instagram.com "${niche}" "${loc}" "DM to order" ${tail}`, why: 'DM sellers often have no website or checkout' },
+          { title: 'WhatsApp-only sellers', q: `site:instagram.com "${niche}" "${loc}" "WhatsApp" ${tail}`, why: 'WhatsApp in bio usually means manual ordering' },
+          { title: 'Delivery businesses', q: `site:instagram.com "${niche}" "${loc}" "nationwide delivery" ${tail}`, why: 'Shipping means real sales and a need to scale' },
+          { title: 'Brand + extra keyword', q: `site:instagram.com "${niche}" "${extra}" "${loc}" ${tail}`, why: 'Broader sweep for registered-looking brands' },
+          { title: 'Order / shop wording', q: `site:instagram.com "${niche}" "${loc}" "place your order" ${tail}`, why: 'Active sellers describing how to buy' },
+          { title: 'Growing, wants customers', q: `site:instagram.com "${niche}" "${loc}" "link in bio" "order" ${tail}`, why: 'Linktree or WhatsApp link means no real site' },
+          { title: 'Business accounts (@gmail.com)', q: `site:instagram.com "${niche}" "${loc}" "@gmail.com" ${tail}`, why: 'Gmail instead of domain email = no brand site' }
+        ];
+        const box = document.getElementById('dork-list');
+        box.innerHTML = defs.map((d) => `
+          <div class="dork-row">
+            <div style="font-weight:700;font-size:13.5px">${esc(d.title)}</div>
+            <div class="dork-query">${esc(d.q)}</div>
+            <div style="font-size:12px;color:var(--muted)">${esc(d.why)}</div>
+            <div class="card-actions">
+              <button class="btn sm primary" type="button" data-copy-dork="${esc(d.q)}">Copy</button>
+              <a class="btn sm" href="https://www.google.com/search?q=${encodeURIComponent(d.q)}" target="_blank" rel="noopener">Search Google ↗</a>
+            </div>
+          </div>`).join('');
+        box.querySelectorAll('[data-copy-dork]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            await navigator.clipboard?.writeText(btn.dataset.copyDork);
+            toast('Dork query copied');
+          });
+        });
+      };
+
+      const renderProspecting = () => {
+        const missingNotice = document.getElementById('prospects-missing-notice');
+        missingNotice.hidden = prospectsReady;
+
+        // Sync settings inputs
+        document.getElementById('scout-start').value = scoutSettings.start_date || '2026-11-13';
+        document.getElementById('scout-target').value = scoutSettings.target_messages || 300;
+        document.getElementById('scout-daily').value = scoutSettings.daily_goal || 10;
+
+        const found = prospectsCache.length;
+        const sent = prospectsCache.filter((p) => Boolean(p.date_messaged)).length;
+        const replies = prospectsCache.filter((p) => p.replied === 'Yes').length;
+        const rate = sent > 0 ? ((replies / sent) * 100) : 0;
+        const target = Number(scoutSettings.target_messages) || 300;
+        const daily = Number(scoutSettings.daily_goal) || 10;
+        const progress = target > 0 ? ((sent / target) * 100) : 0;
+        const deposits = prospectsCache.reduce((sum, p) => sum + (Number(p.deposit_paid_ngn) || 0), 0);
+
+        const startDate = new Date(`${scoutSettings.start_date || '2026-11-13'}T00:00:00`);
+        const today = new Date(`${todayIso()}T00:00:00`);
+        const diffDays = Math.floor((today - startDate) / 86400000) + 1;
+        const daysElapsed = Math.max(0, Math.min(30, diffDays));
+        const due = daysElapsed * daily;
+        const pace = sent - due;
+
+        document.getElementById('sk-found').textContent = found;
+        document.getElementById('sk-sent').textContent = sent;
+        document.getElementById('sk-replies').textContent = replies;
+        document.getElementById('sk-rate').textContent = `${rate.toFixed(1)}%`;
+        document.getElementById('sk-progress').textContent = `${progress.toFixed(1)}%`;
+        document.getElementById('sk-deposits').textContent = `₦${deposits.toLocaleString()}`;
+        document.getElementById('sk-due').textContent = due;
+        document.getElementById('sk-pace').textContent = `${pace > 0 ? '+' : ''}${pace}`;
+        const paceCard = document.getElementById('sk-pace-card');
+        paceCard.className = `scout-kpi ${pace >= 0 ? 'ok' : (pace > -20 ? 'warn' : 'bad')}`;
+
+        // Weekly breakdown
+        const baseIso = scoutSettings.start_date || '2026-11-13';
+        const windows = [
+          ['Week 1', 0, 6],
+          ['Week 2', 7, 13],
+          ['Week 3', 14, 20],
+          ['Week 4', 21, 27],
+          ['Days 29–30', 28, 29]
+        ];
+        let totalWMsg = 0;
+        let totalWRep = 0;
+        const wRows = windows.map(([label, sOff, eOff]) => {
+          const s = addDaysIso(baseIso, sOff);
+          const e = addDaysIso(baseIso, eOff);
+          const wMsg = prospectsCache.filter((p) => p.date_messaged && p.date_messaged >= s && p.date_messaged <= e).length;
+          const wRep = prospectsCache.filter((p) => p.date_replied && p.date_replied >= s && p.date_replied <= e).length;
+          totalWMsg += wMsg;
+          totalWRep += wRep;
+          return `<tr><td>${label}</td><td>${fmtShortDate(s)}</td><td>${fmtShortDate(e)}</td><td>${wMsg}</td><td>${wRep}</td></tr>`;
+        }).join('');
+        document.getElementById('scout-weeks-body').innerHTML = `${wRows}<tr><td>Total</td><td></td><td></td><td>${totalWMsg}</td><td>${totalWRep}</td></tr>`;
+
+        // Filter chip counts
+        const todayStr = todayIso();
+        const dueFollowCount = prospectsCache.filter((p) => p.follow_up_date && p.follow_up_date <= todayStr && !['Won', 'Lost', 'Not a Fit'].includes(p.status)).length;
+        document.querySelectorAll('#prospect-filters .chip').forEach((chip) => {
+          const st = chip.dataset.pstatus;
+          let count = 0;
+          if (st === 'all') count = prospectsCache.length;
+          else if (st === 'followup') count = dueFollowCount;
+          else count = prospectsCache.filter((p) => p.status === st).length;
+          const lbl = st === 'all' ? 'All' : (st === 'followup' ? 'Follow-ups due' : st);
+          chip.textContent = `${lbl} (${count})`;
+        });
+
+        // Filtered prospect list
+        const q = prospectQuery.trim().toLowerCase();
+        const rows = prospectsCache.filter((p) => {
+          if (prospectFilter === 'followup') {
+            if (!p.follow_up_date || p.follow_up_date > todayStr || ['Won', 'Lost', 'Not a Fit'].includes(p.status)) return false;
+          } else if (prospectFilter !== 'all' && p.status !== prospectFilter) {
+            return false;
+          }
+          if (!q) return true;
+          const hay = [p.business_name, p.ig_handle, p.niche, p.location, p.problem_noticed, p.fix_idea, p.notes].filter(Boolean).join(' ').toLowerCase();
+          return hay.includes(q);
+        });
+
+        const box = document.getElementById('prospects-list');
+        if (!rows.length) {
+          box.innerHTML = `<div class="empty">${prospectsReady ? 'No prospects match this filter yet. Run a Google Dork below and click <strong>+ Add prospect</strong>!' : 'Connect the <code>prospects</code> table in Supabase (Section 11 of <code>supabase/schema.sql</code>) to start tracking prospects here.'}</div>`;
+          return;
+        }
+
+        box.innerHTML = rows.map((p) => {
+          const igUrl = p.profile_link || (p.ig_handle ? `https://instagram.com/${p.ig_handle.replace(/^@/, '')}` : '');
+          const isDue = p.follow_up_date && p.follow_up_date <= todayStr && !['Won', 'Lost', 'Not a Fit'].includes(p.status);
+          const metaParts = [p.ig_handle, p.niche, p.location, p.followers ? `${Number(p.followers).toLocaleString()} followers` : '', p.has_website && p.has_website !== 'Unknown' ? `Website: ${p.has_website}` : ''].filter(Boolean);
+          return `
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">${esc(p.business_name)}</div>
+                  <div class="card-meta">${esc(metaParts.join(' · ') || 'No metadata yet')}</div>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+                  ${isDue ? `<span class="badge lost">Follow-up due</span>` : ''}
+                  ${Number(p.deposit_paid_ngn) > 0 ? `<span class="badge won">₦${Number(p.deposit_paid_ngn).toLocaleString()}</span>` : ''}
+                  <span class="badge ${statusBadgeCls(p.status)}">${esc(p.status)}</span>
+                </div>
+              </div>
+              ${(p.problem_noticed || p.fix_idea) ? `
+                <div class="prospect-grid">
+                  <div class="prospect-detail"><small>Problem noticed</small>${esc(p.problem_noticed || '—')}</div>
+                  <div class="prospect-detail"><small>Fix idea</small>${esc(p.fix_idea || '—')}</div>
+                </div>` : ''}
+              <div class="card-meta">
+                Found: ${fmtShortDate(p.date_found)} · Messaged: ${fmtShortDate(p.date_messaged)} · Replied: <strong>${esc(p.replied)}</strong>${p.date_replied ? ` (${fmtShortDate(p.date_replied)})` : ''}${p.follow_up_date ? ` · Follow-up: ${fmtShortDate(p.follow_up_date)}` : ''}
+              </div>
+              ${p.notes ? `<div class="msg-box" style="font-size:13px">${esc(p.notes)}</div>` : ''}
+              <div class="card-actions">
+                <select data-prospect-status="${esc(p.id)}">
+                  ${['To Message', 'Messaged', 'Replied', 'Form Sent', 'Quote Sent', 'Deposit Paid', 'Won', 'Lost', 'Not a Fit'].map((s) => `<option value="${s}" ${p.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                </select>
+                ${!p.date_messaged ? `<button class="btn sm primary" data-mark-messaged="${esc(p.id)}">Mark messaged (+3d)</button>` : ''}
+                ${p.replied !== 'Yes' ? `<button class="btn sm" data-mark-replied="${esc(p.id)}">Mark replied</button>` : ''}
+                ${igUrl ? `<a class="btn sm" href="${esc(igUrl)}" target="_blank" rel="noopener">Open IG ↗</a>` : ''}
+                <button class="btn sm" data-edit-prospect="${esc(p.id)}">Edit</button>
+                ${!isMod() ? `<button class="btn sm danger" data-delete-prospect="${esc(p.id)}">Delete</button>` : ''}
+              </div>
+            </article>`;
+        }).join('');
+
+        box.querySelectorAll('[data-prospect-status]').forEach((sel) => {
+          sel.addEventListener('change', async () => {
+            const id = sel.dataset.prospectStatus;
+            const status = sel.value;
+            const { error } = await sb.from('prospects').update({ status }).eq('id', id);
+            if (!error) {
+              const target = prospectsCache.find((x) => x.id === id);
+              if (target) target.status = status;
+              renderProspecting();
+              toast(`Status → ${status}`);
+            } else {
+              toast(error.message, true);
+            }
+          });
+        });
+
+        box.querySelectorAll('[data-mark-messaged]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const id = btn.dataset.markMessaged;
+            const dToday = todayIso();
+            const fUp = addDaysIso(dToday, 3);
+            const { error } = await sb.from('prospects').update({ date_messaged: dToday, status: 'Messaged', follow_up_date: fUp }).eq('id', id);
+            if (!error) {
+              toast('Marked messaged · Follow-up set for +3 days');
+              loadAll();
+            } else toast(error.message, true);
+          });
+        });
+
+        box.querySelectorAll('[data-mark-replied]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const id = btn.dataset.markReplied;
+            const dToday = todayIso();
+            const target = prospectsCache.find((x) => x.id === id);
+            const nextStatus = target && ['To Message', 'Messaged'].includes(target.status) ? 'Replied' : (target?.status || 'Replied');
+            const { error } = await sb.from('prospects').update({ replied: 'Yes', date_replied: dToday, status: nextStatus }).eq('id', id);
+            if (!error) {
+              toast('Marked replied!');
+              loadAll();
+            } else toast(error.message, true);
+          });
+        });
+
+        box.querySelectorAll('[data-edit-prospect]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const p = prospectsCache.find((x) => x.id === btn.dataset.editProspect);
+            if (!p) return;
+            const f = document.getElementById('prospect-form');
+            f.id.value = p.id;
+            f.business_name.value = p.business_name || '';
+            f.ig_handle.value = p.ig_handle || '';
+            f.profile_link.value = p.profile_link || '';
+            f.date_found.value = p.date_found || todayIso();
+            f.niche.value = p.niche || '';
+            f.location.value = p.location || '';
+            f.followers.value = p.followers ?? '';
+            f.has_website.value = p.has_website || 'Unknown';
+            f.problem_noticed.value = p.problem_noticed || '';
+            f.fix_idea.value = p.fix_idea || '';
+            f.status.value = p.status || 'To Message';
+            f.replied.value = p.replied || 'Pending';
+            f.date_messaged.value = p.date_messaged || '';
+            f.date_replied.value = p.date_replied || '';
+            f.follow_up_date.value = p.follow_up_date || '';
+            f.deposit_paid_ngn.value = p.deposit_paid_ngn ?? 0;
+            f.notes.value = p.notes || '';
+            document.getElementById('prospect-form-title').textContent = `Edit: ${p.business_name}`;
+            document.getElementById('prospect-submit-btn').textContent = 'Update prospect';
+            f.hidden = false;
+            f.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        });
+
+        box.querySelectorAll('[data-delete-prospect]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            if (!confirm('Delete this prospect?')) return;
+            const { error } = await sb.from('prospects').delete().eq('id', btn.dataset.deleteProspect);
+            if (!error) {
+              toast('Prospect deleted');
+              loadAll();
+            } else toast(error.message, true);
+          });
+        });
+      };
+
       const loadAll = async () => {
-        const [leadsRes, projRes, pkgRes, testRes] = await Promise.all([
+        const { data: sessData } = await sb.auth.getSession();
+        const uid = sessData?.session?.user?.id;
+        if (uid) {
+          const { data: member } = await sb.from('admin_users').select('role').eq('user_id', uid).maybeSingle();
+          if (member?.role) {
+            currentRole = member.role;
+          } else {
+            showAuthError('Signed in, but your account is not in public.admin_users yet. Add it in Supabase SQL Editor.');
+            setView(false);
+            return;
+          }
+        }
+        applyRoleUI();
+
+        const [leadsRes, projRes, pkgRes, testRes, prosRes, setRes] = await Promise.all([
           sb.from('leads').select('*').order('created_at', { ascending: false }),
           sb.from('projects').select('*').order('sort_order', { ascending: true }),
           sb.from('packages').select('*').order('group_key').order('sort_order'),
-          sb.from('testimonials').select('*').order('sort_order', { ascending: true })
+          sb.from('testimonials').select('*').order('sort_order', { ascending: true }),
+          sb.from('prospects').select('*').order('created_at', { ascending: false }),
+          sb.from('prospecting_settings').select('*').eq('id', 1).maybeSingle()
         ]);
 
         if (leadsRes.error) {
@@ -690,6 +1256,18 @@
 
         leadsCache = leadsRes.data || [];
         projectsCache = projRes.data || [];
+        if (prosRes.error) {
+          prospectsReady = false;
+          prospectsCache = [];
+        } else {
+          prospectsReady = true;
+          prospectsCache = prosRes.data || [];
+        }
+        if (setRes?.data) {
+          scoutSettings = setRes.data;
+        }
+        renderProspecting();
+        renderDorks();
         const projects = projectsCache;
         const packages = pkgRes.data || [];
         const testimonials = testRes.data || [];
@@ -898,6 +1476,115 @@
         renderLeads();
       });
 
+      /* Prospecting events */
+      document.querySelectorAll('#prospect-filters .chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          prospectFilter = chip.dataset.pstatus;
+          document.querySelectorAll('#prospect-filters .chip').forEach((c) => c.classList.toggle('is-active', c === chip));
+          renderProspecting();
+        });
+      });
+
+      document.getElementById('prospect-search').addEventListener('input', (e) => {
+        prospectQuery = e.target.value;
+        renderProspecting();
+      });
+
+      ['dork-niche', 'dork-location', 'dork-extra'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', renderDorks);
+      });
+
+      document.getElementById('scout-settings-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const payload = {
+          id: 1,
+          start_date: fd.get('start_date') || '2026-11-13',
+          target_messages: Number(fd.get('target_messages')) || 300,
+          daily_goal: Number(fd.get('daily_goal')) || 10
+        };
+        const { error } = await sb.from('prospecting_settings').upsert(payload);
+        if (!error) {
+          scoutSettings = payload;
+          renderProspecting();
+          toast('Scouting goals saved');
+        } else {
+          toast(`Run Section 11 SQL first: ${error.message}`, true);
+        }
+      });
+
+      document.getElementById('btn-toggle-prospect-form').addEventListener('click', () => {
+        const f = document.getElementById('prospect-form');
+        f.reset();
+        f.id.value = '';
+        f.date_found.value = todayIso();
+        document.getElementById('prospect-form-title').textContent = 'New IG Prospect';
+        document.getElementById('prospect-submit-btn').textContent = 'Save prospect';
+        f.hidden = !f.hidden;
+      });
+
+      document.getElementById('btn-cancel-prospect').addEventListener('click', () => {
+        const f = document.getElementById('prospect-form');
+        f.reset();
+        f.id.value = '';
+        f.hidden = true;
+      });
+
+      document.getElementById('prospect-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const editId = String(fd.get('id') || '').trim();
+        const payload = {
+          date_found: fd.get('date_found') || todayIso(),
+          business_name: fd.get('business_name'),
+          ig_handle: fd.get('ig_handle') || null,
+          profile_link: fd.get('profile_link') || null,
+          niche: fd.get('niche') || null,
+          location: fd.get('location') || null,
+          followers: fd.get('followers') ? Number(fd.get('followers')) : null,
+          has_website: fd.get('has_website') || 'Unknown',
+          problem_noticed: fd.get('problem_noticed') || '',
+          fix_idea: fd.get('fix_idea') || '',
+          status: fd.get('status') || 'To Message',
+          replied: fd.get('replied') || 'Pending',
+          date_messaged: fd.get('date_messaged') || null,
+          date_replied: fd.get('date_replied') || null,
+          follow_up_date: fd.get('follow_up_date') || null,
+          deposit_paid_ngn: Number(fd.get('deposit_paid_ngn')) || 0,
+          notes: fd.get('notes') || ''
+        };
+        const res = editId
+          ? await sb.from('prospects').update(payload).eq('id', editId)
+          : await sb.from('prospects').insert(payload);
+        if (!res.error) {
+          e.target.reset();
+          e.target.id.value = '';
+          e.target.hidden = true;
+          toast(editId ? 'Prospect updated' : 'Prospect added');
+          loadAll();
+        } else {
+          toast(`Save failed: ${res.error.message}`, true);
+        }
+      });
+
+      document.getElementById('btn-export-prospects').addEventListener('click', () => {
+        if (!prospectsCache.length) {
+          toast('No prospects to export yet', true);
+          return;
+        }
+        const cols = ['date_found', 'business_name', 'ig_handle', 'profile_link', 'niche', 'location', 'followers', 'has_website', 'problem_noticed', 'fix_idea', 'date_messaged', 'replied', 'date_replied', 'status', 'follow_up_date', 'deposit_paid_ngn', 'notes'];
+        const csvCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const csv = [cols.join(','), ...prospectsCache.map((r) => cols.map((c) => csvCell(r[c])).join(','))].join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `creative-sparx-prospects-${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        toast(`Exported ${prospectsCache.length} prospect(s) to CSV`);
+      });
+
       document.getElementById('btn-export-csv').addEventListener('click', () => {
         if (!leadsCache.length) {
           toast('No leads to export yet', true);
@@ -1074,6 +1761,8 @@
 
       signOutBtn.addEventListener('click', async () => {
         await sb.auth.signOut();
+        const badge = document.getElementById('role-badge');
+        if (badge) badge.hidden = true;
         setView(false);
       });
 

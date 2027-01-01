@@ -26,9 +26,14 @@ $$;
 create table if not exists public.admin_users (
   user_id uuid primary key references auth.users(id) on delete cascade,
   email text not null unique,
-  role text not null default 'admin' check (role in ('owner', 'admin', 'editor')),
+  role text not null default 'admin' check (role in ('owner', 'admin', 'editor', 'moderator')),
   created_at timestamptz not null default now()
 );
+
+-- Safe upgrade if table already exists with the older role constraint
+alter table public.admin_users drop constraint if exists admin_users_role_check;
+alter table public.admin_users add constraint admin_users_role_check
+  check (role in ('owner', 'admin', 'editor', 'moderator'));
 
 alter table public.admin_users enable row level security;
 
@@ -108,7 +113,7 @@ create policy "Admins can delete leads"
   to authenticated
   using (exists (
     select 1 from public.admin_users a
-    where a.user_id = (select auth.uid())
+    where a.user_id = (select auth.uid()) and a.role in ('owner', 'admin')
   ));
 
 -- ── 4. Portfolio Projects / Case Studies ────────────────────────────
@@ -159,7 +164,7 @@ create policy "Admins can insert projects"
   to authenticated
   with check (exists (
     select 1 from public.admin_users a
-    where a.user_id = (select auth.uid())
+    where a.user_id = (select auth.uid()) and a.role in ('owner', 'admin', 'editor')
   ));
 
 drop policy if exists "Admins can update projects" on public.projects;
@@ -168,11 +173,11 @@ create policy "Admins can update projects"
   to authenticated
   using (exists (
     select 1 from public.admin_users a
-    where a.user_id = (select auth.uid())
+    where a.user_id = (select auth.uid()) and a.role in ('owner', 'admin', 'editor')
   ))
   with check (exists (
     select 1 from public.admin_users a
-    where a.user_id = (select auth.uid())
+    where a.user_id = (select auth.uid()) and a.role in ('owner', 'admin', 'editor')
   ));
 
 drop policy if exists "Admins can delete projects" on public.projects;
@@ -181,7 +186,7 @@ create policy "Admins can delete projects"
   to authenticated
   using (exists (
     select 1 from public.admin_users a
-    where a.user_id = (select auth.uid())
+    where a.user_id = (select auth.uid()) and a.role in ('owner', 'admin', 'editor')
   ));
 
 -- ── 5. Project Media / Gallery Items ────────────────────────────────
@@ -223,11 +228,11 @@ create policy "Admins can manage project media"
   to authenticated
   using (exists (
     select 1 from public.admin_users a
-    where a.user_id = (select auth.uid())
+    where a.user_id = (select auth.uid()) and a.role in ('owner', 'admin', 'editor')
   ))
   with check (exists (
     select 1 from public.admin_users a
-    where a.user_id = (select auth.uid())
+    where a.user_id = (select auth.uid()) and a.role in ('owner', 'admin', 'editor')
   ));
 
 -- ── 6. Pricing Packages (NGN + USD) ─────────────────────────────────
@@ -278,7 +283,7 @@ create policy "Admins can insert packages"
   to authenticated
   with check (exists (
     select 1 from public.admin_users a
-    where a.user_id = (select auth.uid())
+    where a.user_id = (select auth.uid()) and a.role in ('owner', 'admin')
   ));
 
 drop policy if exists "Admins can update packages" on public.packages;
@@ -287,11 +292,11 @@ create policy "Admins can update packages"
   to authenticated
   using (exists (
     select 1 from public.admin_users a
-    where a.user_id = (select auth.uid())
+    where a.user_id = (select auth.uid()) and a.role in ('owner', 'admin')
   ))
   with check (exists (
     select 1 from public.admin_users a
-    where a.user_id = (select auth.uid())
+    where a.user_id = (select auth.uid()) and a.role in ('owner', 'admin')
   ));
 
 drop policy if exists "Admins can delete packages" on public.packages;
@@ -300,7 +305,7 @@ create policy "Admins can delete packages"
   to authenticated
   using (exists (
     select 1 from public.admin_users a
-    where a.user_id = (select auth.uid())
+    where a.user_id = (select auth.uid()) and a.role in ('owner', 'admin')
   ));
 
 -- ── 7. Client Testimonials ──────────────────────────────────────────
@@ -337,11 +342,11 @@ create policy "Admins can manage testimonials"
   to authenticated
   using (exists (
     select 1 from public.admin_users a
-    where a.user_id = (select auth.uid())
+    where a.user_id = (select auth.uid()) and a.role in ('owner', 'admin', 'editor')
   ))
   with check (exists (
     select 1 from public.admin_users a
-    where a.user_id = (select auth.uid())
+    where a.user_id = (select auth.uid()) and a.role in ('owner', 'admin', 'editor')
   ));
 
 -- ── 8. Explicit Data API Grants ─────────────────────────────────────
@@ -374,7 +379,7 @@ create policy "Admins can upload studio media"
     bucket_id = 'studio-media'
     and exists (
       select 1 from public.admin_users a
-      where a.user_id = (select auth.uid())
+      where a.user_id = (select auth.uid()) and a.role in ('owner', 'admin', 'editor')
     )
   );
 
@@ -386,14 +391,14 @@ create policy "Admins can update studio media"
     bucket_id = 'studio-media'
     and exists (
       select 1 from public.admin_users a
-      where a.user_id = (select auth.uid())
+      where a.user_id = (select auth.uid()) and a.role in ('owner', 'admin', 'editor')
     )
   )
   with check (
     bucket_id = 'studio-media'
     and exists (
       select 1 from public.admin_users a
-      where a.user_id = (select auth.uid())
+      where a.user_id = (select auth.uid()) and a.role in ('owner', 'admin', 'editor')
     )
   );
 
@@ -405,7 +410,7 @@ create policy "Admins can delete studio media"
     bucket_id = 'studio-media'
     and exists (
       select 1 from public.admin_users a
-      where a.user_id = (select auth.uid())
+      where a.user_id = (select auth.uid()) and a.role in ('owner', 'admin', 'editor')
     )
   );
 
@@ -432,10 +437,157 @@ values
   ('startup', 'Startup Partner', null, 150000, null, 100, null, '/ month', 'Minimum 3 months', 3)
 on conflict (name) do nothing;
 
--- ── 11. Make yourself an admin (Run AFTER creating your Auth user) ──
+-- ── 11. IG Prospecting Tracker (30-Day Client Scouting) ──────────────
+create table if not exists public.prospects (
+  id uuid primary key default gen_random_uuid(),
+  date_found date not null default current_date,
+  business_name text not null,
+  ig_handle text,
+  profile_link text,
+  niche text,
+  location text,
+  followers integer,
+  has_website text not null default 'Unknown'
+    check (has_website in ('Yes', 'No', 'Linktree', 'Unknown')),
+  problem_noticed text not null default '',
+  fix_idea text not null default '',
+  date_messaged date,
+  replied text not null default 'Pending'
+    check (replied in ('Pending', 'Yes', 'No')),
+  date_replied date,
+  status text not null default 'To Message'
+    check (status in ('To Message', 'Messaged', 'Replied', 'Form Sent', 'Quote Sent', 'Deposit Paid', 'Won', 'Lost', 'Not a Fit')),
+  follow_up_date date,
+  deposit_paid_ngn numeric(12, 0) not null default 0,
+  notes text not null default '',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists idx_prospects_status_followup
+  on public.prospects (status, follow_up_date);
+
+create index if not exists idx_prospects_date_found
+  on public.prospects (date_found desc);
+
+drop trigger if exists trg_prospects_updated_at on public.prospects;
+create trigger trg_prospects_updated_at
+  before update on public.prospects
+  for each row execute function public.set_updated_at();
+
+alter table public.prospects enable row level security;
+
+drop policy if exists "Admins can view prospects" on public.prospects;
+create policy "Admins can view prospects"
+  on public.prospects for select
+  to authenticated
+  using (exists (
+    select 1 from public.admin_users a
+    where a.user_id = (select auth.uid())
+  ));
+
+drop policy if exists "Admins can insert prospects" on public.prospects;
+create policy "Admins can insert prospects"
+  on public.prospects for insert
+  to authenticated
+  with check (exists (
+    select 1 from public.admin_users a
+    where a.user_id = (select auth.uid())
+  ));
+
+drop policy if exists "Admins can update prospects" on public.prospects;
+create policy "Admins can update prospects"
+  on public.prospects for update
+  to authenticated
+  using (exists (
+    select 1 from public.admin_users a
+    where a.user_id = (select auth.uid())
+  ))
+  with check (exists (
+    select 1 from public.admin_users a
+    where a.user_id = (select auth.uid())
+  ));
+
+drop policy if exists "Admins can delete prospects" on public.prospects;
+create policy "Admins can delete prospects"
+  on public.prospects for delete
+  to authenticated
+  using (exists (
+    select 1 from public.admin_users a
+    where a.user_id = (select auth.uid()) and a.role in ('owner', 'admin')
+  ));
+
+create table if not exists public.prospecting_settings (
+  id integer primary key default 1 check (id = 1),
+  start_date date not null default '2026-11-13',
+  target_messages integer not null default 300,
+  daily_goal integer not null default 10,
+  updated_at timestamptz not null default now()
+);
+
+drop trigger if exists trg_prospecting_settings_updated_at on public.prospecting_settings;
+create trigger trg_prospecting_settings_updated_at
+  before update on public.prospecting_settings
+  for each row execute function public.set_updated_at();
+
+alter table public.prospecting_settings enable row level security;
+
+drop policy if exists "Admins can manage prospecting settings" on public.prospecting_settings;
+drop policy if exists "Team can view prospecting settings" on public.prospecting_settings;
+create policy "Team can view prospecting settings"
+  on public.prospecting_settings for select
+  to authenticated
+  using (exists (
+    select 1 from public.admin_users a
+    where a.user_id = (select auth.uid())
+  ));
+
+drop policy if exists "Admins can update prospecting settings" on public.prospecting_settings;
+create policy "Admins can update prospecting settings"
+  on public.prospecting_settings for insert
+  to authenticated
+  with check (exists (
+    select 1 from public.admin_users a
+    where a.user_id = (select auth.uid()) and a.role in ('owner', 'admin')
+  ));
+
+drop policy if exists "Admins can edit prospecting settings" on public.prospecting_settings;
+create policy "Admins can edit prospecting settings"
+  on public.prospecting_settings for update
+  to authenticated
+  using (exists (
+    select 1 from public.admin_users a
+    where a.user_id = (select auth.uid()) and a.role in ('owner', 'admin')
+  ))
+  with check (exists (
+    select 1 from public.admin_users a
+    where a.user_id = (select auth.uid()) and a.role in ('owner', 'admin')
+  ));
+
+grant select, insert, update, delete on public.prospects to authenticated;
+grant select, insert, update, delete on public.prospecting_settings to authenticated;
+
+insert into public.prospecting_settings (id, start_date, target_messages, daily_goal)
+values (1, '2026-11-13', 300, 10)
+on conflict (id) do nothing;
+
+-- Seed existing non-example row from Creative_Sparx_IG_Prospecting_Tracker.xlsx
+insert into public.prospects (date_found, business_name, niche, location, date_messaged, replied, status, deposit_paid_ngn)
+select '2026-12-01', 'Artist', 'Art', 'Lagos', '2026-12-01', 'Yes', 'Deposit Paid', 4500
+where not exists (
+  select 1 from public.prospects where business_name = 'Artist' and date_found = '2026-12-01'
+);
+
+-- ── 12. Add Admin & Moderator users (Run AFTER creating Auth users) ──
 -- 1. Supabase Dashboard → Authentication → Users → Add user (email + password)
--- 2. Run this with your email:
+-- 2. Add OWNER:
 --
 -- insert into public.admin_users (user_id, email, role)
 -- select id, email, 'owner' from auth.users where email = 'johnotolotrin@gmail.com'
 -- on conflict (user_id) do nothing;
+--
+-- 3. Add MODERATOR (can operate Leads + IG Prospecting, cannot edit site/pricing or delete):
+--
+-- insert into public.admin_users (user_id, email, role)
+-- select id, email, 'moderator' from auth.users where email = 'moderator@yourdomain.com'
+-- on conflict (user_id) do update set role = 'moderator';
