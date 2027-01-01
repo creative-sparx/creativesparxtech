@@ -2025,10 +2025,9 @@
     }
   }
 
-  /* ── Unified 4-petal lockup beside wordmark (matches admin.html) ── */
+  /* ── Place 4-petal icon beside the existing stacked wordmark ─────── */
   const homeLogo = document.querySelector('header a[aria-label="Creative Sparx Studio home"]');
   if (homeLogo && !homeLogo.querySelector('.brand-petal-mark')) {
-    const lines = [...homeLogo.querySelectorAll('.brand-line')];
     const petalSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     petalSvg.setAttribute('class', 'brand-petal-mark');
     petalSvg.setAttribute('viewBox', '0 0 176 176');
@@ -2038,15 +2037,10 @@
       '<path transform="translate(176 0) scale(-1 1)" d="M0 0H40A40 40 0 0 1 80 40A40 40 0 0 1 40 80A40 40 0 0 1 0 40Z" fill="currentColor"/>' +
       '<path transform="translate(0 176) scale(1 -1)" d="M0 0H40A40 40 0 0 1 80 40A40 40 0 0 1 40 80A40 40 0 0 1 0 40Z" fill="currentColor"/>' +
       '<path transform="translate(176 176) scale(-1 -1)" d="M0 0H40A40 40 0 0 1 80 40A40 40 0 0 1 40 80A40 40 0 0 1 0 40Z" fill="#D44001"/>';
-    if (lines.length) {
-      const textWrap = document.createElement('span');
-      textWrap.className = 'brand-lockup-text';
-      lines.forEach((line) => textWrap.append(line));
-      homeLogo.innerHTML = '';
-      homeLogo.append(petalSvg, textWrap);
-    } else {
-      homeLogo.prepend(petalSvg);
-    }
+    const textWrap = document.createElement('span');
+    textWrap.className = 'brand-lockup-text';
+    while (homeLogo.firstChild) textWrap.append(homeLogo.firstChild);
+    homeLogo.append(petalSvg, textWrap);
     homeLogo.classList.add('has-petal-lockup');
   }
 
