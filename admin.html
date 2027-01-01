@@ -44,18 +44,65 @@
 
     /* Topbar */
     .topbar {
+      position: sticky;
+      top: 12px;
+      z-index: 40;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      padding: 14px 20px;
+      gap: 12px 16px;
+      padding: 12px 18px;
       border-radius: 999px;
-      background: rgba(18, 18, 18, .9);
+      background: rgba(16, 16, 16, .88);
       border: 1px solid var(--border);
-      backdrop-filter: blur(14px);
-      margin-bottom: 32px;
-      flex-wrap: wrap;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      margin-bottom: 26px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, .35);
     }
+
+    /* Search bar */
+    .search-input {
+      flex: 1;
+      min-width: 200px;
+      max-width: 340px;
+      min-height: 38px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: #fff;
+      padding: 8px 16px;
+      font: 400 13.5px/1.2 Inter, sans-serif;
+      outline: none;
+      transition: border-color .2s, background-color .2s;
+    }
+    .search-input::placeholder { color: rgba(255, 255, 255, .42) }
+    .search-input:focus { border-color: var(--accent); background: #161616 }
+
+    /* Toast */
+    .toast-stack {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast {
+      background: #181818;
+      color: #fff;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--ok);
+      border-radius: 14px;
+      padding: 11px 16px;
+      font: 500 13px/1.35 Inter, sans-serif;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, .5);
+      animation: toast-in .22s ease;
+    }
+    .toast.err { border-left-color: #f87171; color: #fecaca }
+    @keyframes toast-in { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
 
     .brand { display: flex; align-items: center; gap: 12px; font: 800 18px/1 Poppins, sans-serif }
     .brand svg { width: 26px; height: 26px; flex-shrink: 0 }
@@ -146,12 +193,18 @@
     .tabs {
       display: flex;
       gap: 8px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
       margin-bottom: 22px;
       border-bottom: 1px solid var(--border);
       padding-bottom: 14px;
     }
+    .tabs::-webkit-scrollbar { display: none }
     .tab {
+      flex-shrink: 0;
+      white-space: nowrap;
       min-height: 38px;
       padding: 8px 18px;
       border-radius: 999px;
@@ -160,7 +213,9 @@
       color: var(--muted);
       font: 600 13.5px/1 Inter, sans-serif;
       cursor: pointer;
+      transition: background .2s, color .2s;
     }
+    .tab:hover:not(.is-active) { color: #fff; background: rgba(255,255,255,.06) }
     .tab.is-active { background: var(--cream); color: #111111 }
 
     .panel { display: none }
@@ -259,15 +314,33 @@
     }
 
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px }
+    .storage-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, .12);
+      border: 1px solid rgba(34, 197, 94, .3);
+      color: #86efac;
+      font: 600 11.5px/1 Inter, sans-serif;
+    }
 
     @media (max-width: 900px) {
       .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) }
       .grid-2, .form-row { grid-template-columns: 1fr }
     }
     @media (max-width: 560px) {
-      .topbar { border-radius: 20px; padding: 14px }
+      .topbar { border-radius: 20px; padding: 12px 14px; top: 8px }
+      .brand { font-size: 16px; gap: 9px }
+      .brand small { display: none }
       .kpis { grid-template-columns: 1fr 1fr; gap: 10px }
+      .kpi { padding: 16px }
       .kpi b { font-size: 26px }
+      .search-input { max-width: none; width: 100%; font-size: 16px }
+      .field input, .field textarea, .field select { font-size: 16px }
+      .card { padding: 16px }
+      .toast-stack { left: 12px; right: 12px; bottom: 12px }
     }
   </style>
 </head>
@@ -346,8 +419,10 @@
             <button class="chip" data-status="won">Won</button>
             <button class="chip" data-status="archived">Archived</button>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;width:100%;max-width:560px;justify-content:flex-end">
+            <input class="search-input" id="lead-search" type="search" placeholder="Search leads (name, email, service, message…)">
             <button class="btn primary sm" id="btn-toggle-lead-form">+ Add lead</button>
+            <button class="btn sm" id="btn-export-csv">Export CSV</button>
             <button class="btn sm" id="btn-refresh">Refresh</button>
           </div>
         </div>
@@ -407,7 +482,10 @@
         </form>
         <div class="modal-form" id="gallery-manager" hidden>
           <div class="card-head" style="margin-bottom:14px">
-            <h3 class="d" style="font-size:18px" id="gallery-title">Case Study Gallery</h3>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <h3 class="d" style="font-size:18px" id="gallery-title">Case Study Gallery</h3>
+              <span class="storage-pill">● bucket: studio-media</span>
+            </div>
             <button class="btn sm" type="button" id="btn-close-gallery">Close</button>
           </div>
           <form id="gallery-form" style="margin-bottom:16px">
@@ -456,6 +534,7 @@
       </section>
     </main>
   </div>
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
   <script src="./supabase-config.js"></script>
@@ -479,6 +558,26 @@
       let leadsCache = [];
       let projectsCache = [];
       let leadFilter = 'all';
+      let leadQuery = '';
+
+      const toast = (text, isErr = false) => {
+        const stack = document.getElementById('toast-stack');
+        if (!stack) return;
+        const el = document.createElement('div');
+        el.className = `toast${isErr ? ' err' : ''}`;
+        el.textContent = text;
+        stack.append(el);
+        setTimeout(() => el.remove(), 3000);
+      };
+
+      const updateLeadChipCounts = () => {
+        document.querySelectorAll('#lead-filters .chip').forEach((chip) => {
+          const st = chip.dataset.status;
+          const count = st === 'all' ? leadsCache.length : leadsCache.filter((l) => l.status === st).length;
+          const label = st.charAt(0).toUpperCase() + st.slice(1);
+          chip.textContent = `${label} (${count})`;
+        });
+      };
 
       const showAuthError = (text) => {
         authMsg.textContent = text;
@@ -492,10 +591,17 @@
       };
 
       const renderLeads = () => {
+        updateLeadChipCounts();
         const box = document.getElementById('leads-list');
-        const rows = leadFilter === 'all' ? leadsCache : leadsCache.filter((l) => l.status === leadFilter);
+        const q = leadQuery.trim().toLowerCase();
+        const rows = leadsCache.filter((l) => {
+          if (leadFilter !== 'all' && l.status !== leadFilter) return false;
+          if (!q) return true;
+          const hay = [l.name, l.email, l.whatsapp, l.company, l.budget, l.message, ...(l.services || [])].filter(Boolean).join(' ').toLowerCase();
+          return hay.includes(q);
+        });
         if (!rows.length) {
-          box.innerHTML = `<div class="empty">No ${leadFilter === 'all' ? '' : esc(leadFilter) + ' '}leads yet. Submissions from your Contact form and WhatsApp widget will appear here automatically.</div>`;
+          box.innerHTML = `<div class="empty">${q ? 'No leads match your search.' : `No ${leadFilter === 'all' ? '' : esc(leadFilter) + ' '}leads yet. Submissions from your Contact form and WhatsApp widget will appear here automatically.`}</div>`;
           return;
         }
         box.innerHTML = rows.map((l) => {
@@ -782,7 +888,33 @@
         });
       });
 
-      document.getElementById('btn-refresh').addEventListener('click', loadAll);
+      document.getElementById('btn-refresh').addEventListener('click', () => {
+        loadAll();
+        toast('Workspace refreshed');
+      });
+
+      document.getElementById('lead-search').addEventListener('input', (e) => {
+        leadQuery = e.target.value;
+        renderLeads();
+      });
+
+      document.getElementById('btn-export-csv').addEventListener('click', () => {
+        if (!leadsCache.length) {
+          toast('No leads to export yet', true);
+          return;
+        }
+        const cols = ['created_at', 'status', 'source', 'channel', 'name', 'email', 'whatsapp', 'company', 'budget', 'services', 'message', 'internal_notes'];
+        const csvCell = (v) => `"${String(Array.isArray(v) ? v.join('; ') : (v ?? '')).replace(/"/g, '""')}"`;
+        const csv = [cols.join(','), ...leadsCache.map((r) => cols.map((c) => csvCell(r[c])).join(','))].join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `creative-sparx-leads-${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        toast(`Exported ${leadsCache.length} lead(s) to CSV`);
+      });
       document.getElementById('btn-toggle-lead-form').addEventListener('click', () => {
         const f = document.getElementById('lead-form');
         f.hidden = !f.hidden;
@@ -899,7 +1031,10 @@
           e.target.reset();
           e.target.id.value = '';
           e.target.hidden = true;
+          toast(editId ? 'Case study updated' : 'Case study created');
           loadAll();
+        } else {
+          toast(`Save failed: ${res.error.message}`, true);
         }
       });
 
