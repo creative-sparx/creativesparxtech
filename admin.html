@@ -422,23 +422,76 @@
       font: 600 11.5px/1 Inter, sans-serif;
     }
 
+    .dork-inputs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .toolbar-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      flex: 1;
+      max-width: 580px;
+      justify-content: flex-end;
+    }
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .chip { flex-shrink: 0; white-space: nowrap }
+
     @media (max-width: 900px) {
       .kpis, .scout-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) }
-      .grid-2, .form-row, .prospect-grid { grid-template-columns: 1fr }
+      .grid-2, .form-row, .prospect-grid, .dork-inputs { grid-template-columns: 1fr }
       .scout-settings { grid-template-columns: 1fr 1fr }
+      .toolbar-actions { max-width: none; width: 100%; justify-content: flex-start }
+    }
+    @media (max-width: 760px) {
+      .filters {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        width: 100%;
+        padding-bottom: 4px;
+      }
+      .filters::-webkit-scrollbar { display: none }
     }
     @media (max-width: 560px) {
+      .wrap { padding: 14px 14px calc(72px + env(safe-area-inset-bottom)) }
       .scout-settings { grid-template-columns: 1fr }
-      .topbar { border-radius: 20px; padding: 12px 14px; top: 8px }
-      .brand { font-size: 16px; gap: 9px }
+      .scout-kpis { grid-template-columns: 1fr 1fr; gap: 10px }
+      .scout-kpi { padding: 12px 13px }
+      .scout-kpi b { font-size: 20px }
+      .topbar { border-radius: 18px; padding: 10px 12px; top: 8px; margin-bottom: 18px; flex-wrap: nowrap }
+      .topbar-actions { gap: 6px; flex-wrap: nowrap }
+      .topbar .btn.sm { min-height: 34px; padding: 6px 10px; font-size: 11.5px }
+      .brand { font-size: 15px; gap: 8px; white-space: nowrap }
+      .brand svg { width: 22px; height: 22px }
       .brand small { display: none }
-      .kpis { grid-template-columns: 1fr 1fr; gap: 10px }
-      .kpi { padding: 16px }
-      .kpi b { font-size: 26px }
-      .search-input { max-width: none; width: 100%; font-size: 16px }
-      .field input, .field textarea, .field select { font-size: 16px }
-      .card { padding: 16px }
-      .toast-stack { left: 12px; right: 12px; bottom: 12px }
+      .kpis { grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px }
+      .kpi { padding: 14px 15px; border-radius: 16px }
+      .kpi b { font-size: 25px }
+      .tabs { gap: 6px; padding-bottom: 12px; margin-bottom: 18px }
+      .tab { min-height: 40px; padding: 8px 14px; font-size: 13px }
+      .toolbar { gap: 10px; margin-bottom: 14px }
+      .toolbar-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
+      .toolbar-actions .search-input { grid-column: 1 / -1 }
+      .toolbar-actions .btn { width: 100%; min-height: 40px }
+      .search-input { max-width: none; width: 100%; min-height: 42px; font-size: 16px }
+      .field input, .field textarea, .field select { font-size: 16px; min-height: 44px }
+      .btn.sm { min-height: 38px; padding: 8px 13px; font-size: 12.5px }
+      .chip { min-height: 34px; display: inline-flex; align-items: center; padding: 6px 13px }
+      .card { padding: 15px; border-radius: 16px }
+      .card-actions { gap: 8px }
+      .card-actions select { min-height: 38px; font-size: 13px; padding: 6px 12px }
+      .modal-form { padding: 16px; border-radius: 16px }
+      .toast-stack { left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom)) }
+      .auth-shell { margin: 28px auto; padding: 22px 18px; border-radius: 20px }
     }
   </style>
 </head>
@@ -519,7 +572,7 @@
             <button class="chip" data-status="won">Won</button>
             <button class="chip" data-status="archived">Archived</button>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;width:100%;max-width:560px;justify-content:flex-end">
+          <div class="toolbar-actions">
             <input class="search-input" id="lead-search" type="search" placeholder="Search leads (name, email, service, message…)">
             <button class="btn primary sm" id="btn-toggle-lead-form">+ Add lead</button>
             <button class="btn sm" id="btn-export-csv">Export CSV</button>
@@ -674,7 +727,7 @@
         <div class="modal-form">
           <h3 class="d" style="font-size:20px;margin-bottom:6px">Google Dork Generator (Instagram)</h3>
           <p style="font-size:13.5px;color:var(--muted);margin-bottom:16px">Edit your niche, location, or keyword — queries update instantly with one-click copy and Google search.</p>
-          <div class="form-row" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:16px">
+          <div class="dork-inputs">
             <div class="field" style="margin:0"><label for="dork-niche">Niche keyword</label><input id="dork-niche" value="skincare" placeholder="e.g. skincare, fashion, bakery"></div>
             <div class="field" style="margin:0"><label for="dork-location">Location</label><input id="dork-location" value="Lagos" placeholder="e.g. Lagos, Abuja, London"></div>
             <div class="field" style="margin:0"><label for="dork-extra">Extra keyword</label><input id="dork-extra" value="brand" placeholder="e.g. brand, studio, boutique"></div>
