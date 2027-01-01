@@ -236,10 +236,10 @@
     /* ── General element blur + rise scroll reveals (.rv) ──────────── */
     document.querySelectorAll('.rv:not(h1):not(h2):not(h3):not(.editorial-heading):not(.case-visual-item):not(.gallery-item):not(.approach-step):not(.story-block):not(.visual-block-heading)').forEach((item, index) => {
       gsap.fromTo(item,
-        { y: 22, filter: 'blur(8px)', autoAlpha: 0 },
+        { y: 16, filter: 'blur(5px)', autoAlpha: 0 },
         {
           y: 0, filter: 'blur(0px)', autoAlpha: 1,
-          duration: .78, delay: (index % 3) * .06, ease: 'power3.out',
+          duration: .92, delay: (index % 3) * .08, ease: 'power2.out',
           clearProps: 'transform,filter',
           onComplete: () => item.classList.add('is-visible'),
           scrollTrigger: { trigger: item, start: 'top 94%', once: true, invalidateOnRefresh: true }
@@ -255,14 +255,14 @@
         autoSplit: true,
         aria: 'auto',
         onSplit: (split) => gsap.fromTo(split.words,
-          { y: 14, filter: 'blur(9px)', autoAlpha: 0 },
+          { y: 10, filter: 'blur(6px)', autoAlpha: 0 },
           {
             y: 0,
             filter: 'blur(0px)',
             autoAlpha: 1,
-            duration: .7,
-            stagger: .04,
-            ease: 'power3.out',
+            duration: .88,
+            stagger: .05,
+            ease: 'power2.out',
             clearProps: 'transform,opacity,visibility,filter',
             scrollTrigger: { trigger: heading, start: 'top 92%', once: true, invalidateOnRefresh: true }
           }
@@ -734,26 +734,26 @@
     scheduleParallax();
   }
 
-  /* ── Fine pointer check & GSAP hero entrance choreography (blur focus-in) */
+  /* ── Fine pointer check & GSAP hero entrance choreography (subtle blur focus-in) */
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
   if (!motionOff && hasGsap && document.querySelector('.hero-opening')) {
-    const heroTl = gsap.timeline({ delay: 0.08 });
+    const heroTl = gsap.timeline({ delay: 0.14 });
     heroTl
       .fromTo('.hero-badge',
-        { y: 10, filter: 'blur(6px)', autoAlpha: 0 },
-        { y: 0, filter: 'blur(0px)', autoAlpha: 1, duration: 0.55, ease: 'power3.out', clearProps: 'transform,opacity,visibility,filter' })
+        { y: 8, filter: 'blur(4px)', autoAlpha: 0 },
+        { y: 0, filter: 'blur(0px)', autoAlpha: 1, duration: 0.72, ease: 'power2.out', clearProps: 'transform,opacity,visibility,filter' })
       .fromTo('.hero-word',
-        { y: 18, filter: 'blur(8px)', autoAlpha: 0 },
-        { y: 0, filter: 'blur(0px)', autoAlpha: 1, stagger: 0.08, duration: 0.78, ease: 'power3.out', clearProps: 'transform,opacity,visibility,filter' }, '-=0.35')
+        { y: 14, filter: 'blur(6px)', autoAlpha: 0 },
+        { y: 0, filter: 'blur(0px)', autoAlpha: 1, stagger: 0.09, duration: 1.02, ease: 'power2.out', clearProps: 'transform,opacity,visibility,filter' }, '-=0.45')
       .fromTo('.hero-inline-shot',
-        { scale: 0.76, rotation: -5, filter: 'blur(6px)', autoAlpha: 0 },
-        { scale: 1, rotation: 0, filter: 'blur(0px)', autoAlpha: 1, stagger: 0.14, duration: 0.7, ease: 'back.out(1.4)', clearProps: 'transform,opacity,visibility,filter' }, '-=0.62')
+        { scale: 0.84, rotation: -3, filter: 'blur(5px)', autoAlpha: 0 },
+        { scale: 1, rotation: 0, filter: 'blur(0px)', autoAlpha: 1, stagger: 0.16, duration: 0.9, ease: 'power2.out', clearProps: 'transform,opacity,visibility,filter' }, '-=0.76')
       .fromTo('.hero-descriptor, .hero-cta-row',
-        { y: 16, filter: 'blur(6px)', autoAlpha: 0 },
-        { y: 0, filter: 'blur(0px)', autoAlpha: 1, stagger: 0.08, duration: 0.65, ease: 'power3.out', clearProps: 'transform,opacity,visibility,filter' }, '-=0.45')
+        { y: 14, filter: 'blur(5px)', autoAlpha: 0 },
+        { y: 0, filter: 'blur(0px)', autoAlpha: 1, stagger: 0.1, duration: 0.85, ease: 'power2.out', clearProps: 'transform,opacity,visibility,filter' }, '-=0.56')
       .fromTo('.hero-bottom-bar',
-        { y: 10, autoAlpha: 0 },
-        { y: 0, autoAlpha: 1, duration: 0.55, ease: 'power3.out', clearProps: 'transform,opacity,visibility' }, '-=0.4');
+        { y: 8, autoAlpha: 0 },
+        { y: 0, autoAlpha: 1, duration: 0.75, ease: 'power2.out', clearProps: 'transform,opacity,visibility' }, '-=0.45');
   }
 
   /* ── Magnetic buttons (site-wide) ──────────────────────────────── */
@@ -1566,7 +1566,7 @@
     const startLoop = () => {
       stopLoop();
       if (motionOff || !isInView || frames.length < 2) return;
-      timerId = setInterval(() => showFrame(activeIndex + 1), 1300);
+      timerId = setInterval(() => showFrame(activeIndex + 1), 2800);
     };
 
     if ('IntersectionObserver' in window) {
@@ -1764,7 +1764,7 @@
       if (w > 0) span.style.minWidth = `${Math.ceil(w)}px`;
     });
 
-    const safetyTimer = window.setTimeout(cleanup, 3800);
+    const safetyTimer = window.setTimeout(cleanup, 2800);
 
     const tl = gsap.timeline({
       onComplete: () => {
@@ -1799,7 +1799,7 @@
     }, '-=0.25');
 
     // Phase 2: hold briefly settled, then glide & scale smoothly into the header logo
-    tl.to({}, { duration: 0.68 });
+    tl.to({}, { duration: 0.36 });
 
     tl.add(() => {
       const markRect = introMark.getBoundingClientRect();
