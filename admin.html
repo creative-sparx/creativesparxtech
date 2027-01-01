@@ -723,15 +723,55 @@
 
         <div class="grid" id="prospects-list" style="margin-bottom:28px"></div>
 
-        <!-- Google Dork Generator -->
+        <!-- Multi-Platform Google Dork Generator -->
         <div class="modal-form">
-          <h3 class="d" style="font-size:20px;margin-bottom:6px">Google Dork Generator (Instagram)</h3>
-          <p style="font-size:13.5px;color:var(--muted);margin-bottom:16px">Edit your niche, location, or keyword — queries update instantly with one-click copy and Google search.</p>
+          <h3 class="d" style="font-size:20px;margin-bottom:6px">Client Scout — Google Dork Generator</h3>
+          <p style="font-size:13.5px;color:var(--muted);margin-bottom:14px">Pick a platform, tap a keyword suggestion or type your own — queries update live with one-click copy and Google search.</p>
+
+          <div class="filters" id="dork-platforms" style="margin-bottom:14px">
+            <button class="chip is-active" type="button" data-dplatform="instagram">Instagram</button>
+            <button class="chip" type="button" data-dplatform="linkedin">LinkedIn</button>
+            <button class="chip" type="button" data-dplatform="tiktok">TikTok</button>
+            <button class="chip" type="button" data-dplatform="x">X / Twitter</button>
+            <button class="chip" type="button" data-dplatform="facebook">Facebook</button>
+            <button class="chip" type="button" data-dplatform="web">Web / No Site</button>
+          </div>
+
           <div class="dork-inputs">
             <div class="field" style="margin:0"><label for="dork-niche">Niche keyword</label><input id="dork-niche" value="skincare" placeholder="e.g. skincare, fashion, bakery"></div>
             <div class="field" style="margin:0"><label for="dork-location">Location</label><input id="dork-location" value="Lagos" placeholder="e.g. Lagos, Abuja, London"></div>
             <div class="field" style="margin:0"><label for="dork-extra">Extra keyword</label><input id="dork-extra" value="brand" placeholder="e.g. brand, studio, boutique"></div>
           </div>
+
+          <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap" id="dork-niche-chips">
+              <span style="font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:4px">Niches:</span>
+              <button class="chip" type="button" data-set-niche="skincare">Skincare</button>
+              <button class="chip" type="button" data-set-niche="fashion">Fashion</button>
+              <button class="chip" type="button" data-set-niche="real estate">Real estate</button>
+              <button class="chip" type="button" data-set-niche="fintech">Fintech</button>
+              <button class="chip" type="button" data-set-niche="bakery">Bakery</button>
+              <button class="chip" type="button" data-set-niche="restaurant">Restaurant</button>
+              <button class="chip" type="button" data-set-niche="clinic">Clinic / Dental</button>
+              <button class="chip" type="button" data-set-niche="interior design">Interior design</button>
+              <button class="chip" type="button" data-set-niche="logistics">Logistics</button>
+              <button class="chip" type="button" data-set-niche="hair salon">Hair / Beauty</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap" id="dork-loc-chips">
+              <span style="font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:4px">Locations:</span>
+              <button class="chip" type="button" data-set-loc="Lagos">Lagos</button>
+              <button class="chip" type="button" data-set-loc="Abuja">Abuja</button>
+              <button class="chip" type="button" data-set-loc="Port Harcourt">Port Harcourt</button>
+              <button class="chip" type="button" data-set-loc="Ibadan">Ibadan</button>
+              <button class="chip" type="button" data-set-loc="London">London</button>
+              <button class="chip" type="button" data-set-loc="Toronto">Toronto</button>
+              <button class="chip" type="button" data-set-loc="Dubai">Dubai</button>
+              <label style="display:inline-flex;align-items:center;gap:6px;margin-left:auto;font-size:12.5px;color:var(--muted);cursor:pointer">
+                <input type="checkbox" id="dork-fresh" style="accent-color:var(--accent)"> Fresh only (<code>after:2025</code>)
+              </label>
+            </div>
+          </div>
+
           <div class="grid grid-2" id="dork-list" style="margin-bottom:16px"></div>
           <details class="checklist">
             <summary>How to qualify a result in 60 seconds</summary>
@@ -741,7 +781,7 @@
               <li>Write down ONE specific problem (weak logo, inconsistent feed, no checkout, unclear offer).</li>
               <li>Skip dead pages, personal accounts, and resellers of someone else's products.</li>
             </ol>
-            <p style="margin-top:10px">Tip: Google doesn't index every profile — also use Instagram search &amp; hashtags like <code>#lagosskincare</code>. Adding <code>after:2025</code> favors fresh results.</p>
+            <p style="margin-top:10px">Tip: Google doesn't index every profile — also search inside each app using hashtags like <code>#lagosskincare</code> or LinkedIn's People/Companies filter.</p>
           </details>
         </div>
       </section>
@@ -1042,20 +1082,76 @@
         });
       };
 
+      let dorkPlatform = 'instagram';
+
       const renderDorks = () => {
         const niche = (document.getElementById('dork-niche').value || 'skincare').trim();
         const loc = (document.getElementById('dork-location').value || 'Lagos').trim();
         const extra = (document.getElementById('dork-extra').value || 'brand').trim();
-        const tail = '-inurl:/p/ -inurl:/reel/ -inurl:/explore/';
-        const defs = [
-          { title: 'Sells through DMs', q: `site:instagram.com "${niche}" "${loc}" "DM to order" ${tail}`, why: 'DM sellers often have no website or checkout' },
-          { title: 'WhatsApp-only sellers', q: `site:instagram.com "${niche}" "${loc}" "WhatsApp" ${tail}`, why: 'WhatsApp in bio usually means manual ordering' },
-          { title: 'Delivery businesses', q: `site:instagram.com "${niche}" "${loc}" "nationwide delivery" ${tail}`, why: 'Shipping means real sales and a need to scale' },
-          { title: 'Brand + extra keyword', q: `site:instagram.com "${niche}" "${extra}" "${loc}" ${tail}`, why: 'Broader sweep for registered-looking brands' },
-          { title: 'Order / shop wording', q: `site:instagram.com "${niche}" "${loc}" "place your order" ${tail}`, why: 'Active sellers describing how to buy' },
-          { title: 'Growing, wants customers', q: `site:instagram.com "${niche}" "${loc}" "link in bio" "order" ${tail}`, why: 'Linktree or WhatsApp link means no real site' },
-          { title: 'Business accounts (@gmail.com)', q: `site:instagram.com "${niche}" "${loc}" "@gmail.com" ${tail}`, why: 'Gmail instead of domain email = no brand site' }
-        ];
+        const fresh = document.getElementById('dork-fresh')?.checked ? ' after:2025' : '';
+
+        const sets = {
+          instagram: {
+            tail: '-inurl:/p/ -inurl:/reel/ -inurl:/explore/',
+            items: (t) => [
+              { title: 'Sells through DMs', q: `site:instagram.com "${niche}" "${loc}" "DM to order" ${t}${fresh}`, why: 'DM sellers often have no website or checkout' },
+              { title: 'WhatsApp-only sellers', q: `site:instagram.com "${niche}" "${loc}" "WhatsApp" ${t}${fresh}`, why: 'WhatsApp in bio usually means manual ordering' },
+              { title: 'Delivery businesses', q: `site:instagram.com "${niche}" "${loc}" "nationwide delivery" ${t}${fresh}`, why: 'Shipping means real sales and a need to scale' },
+              { title: 'Brand + extra keyword', q: `site:instagram.com "${niche}" "${extra}" "${loc}" ${t}${fresh}`, why: 'Broader sweep for registered-looking brands' },
+              { title: 'Linktree / Bio link only', q: `site:instagram.com "${niche}" "${loc}" ("linktr.ee" OR "wa.me") ${t}${fresh}`, why: 'Using Linktree/wa.me instead of a real domain' },
+              { title: 'Business accounts (@gmail.com)', q: `site:instagram.com "${niche}" "${loc}" "@gmail.com" ${t}${fresh}`, why: 'Gmail instead of domain email = no brand site' }
+            ]
+          },
+          linkedin: {
+            tail: '',
+            items: () => [
+              { title: 'Founders & CEOs', q: `site:linkedin.com/in ("founder" OR "CEO") "${niche}" "${loc}"${fresh}`, why: 'Decision-makers who approve brand/web budgets' },
+              { title: 'Growing companies', q: `site:linkedin.com/company "${niche}" "${loc}" "${extra}"${fresh}`, why: 'Company pages that may need a redesign or MVP' },
+              { title: 'Hiring / Scaling signal', q: `site:linkedin.com/posts "${niche}" "${loc}" ("we are hiring" OR "launching")${fresh}`, why: 'Launching or hiring = active budget for design' },
+              { title: 'Needs website / rebrand', q: `site:linkedin.com/posts ("looking for a web designer" OR "need a logo" OR "rebrand") "${loc}"${fresh}`, why: 'Warm inbound intent — people asking right now' },
+              { title: 'Startup product teams', q: `site:linkedin.com/in ("co-founder" OR "product manager") "${niche}" "${loc}"${fresh}`, why: 'Great fit for Startup Launch & MVP packages' }
+            ]
+          },
+          tiktok: {
+            tail: '-inurl:/video/',
+            items: (t) => [
+              { title: 'Active brand profiles', q: `site:tiktok.com/@ "${niche}" "${loc}" "${extra}" ${t}${fresh}`, why: 'Creators selling products who need a real store' },
+              { title: 'Order via WhatsApp / DM', q: `site:tiktok.com/@ "${niche}" "${loc}" ("WhatsApp" OR "DM") ${t}${fresh}`, why: 'Manual ordering = instant website opportunity' },
+              { title: 'Linktree sellers', q: `site:tiktok.com/@ "${niche}" "${loc}" "linktr.ee" ${t}${fresh}`, why: 'Viral traffic going to a basic link page' },
+              { title: 'Gmail contact in bio', q: `site:tiktok.com/@ "${niche}" "${loc}" "@gmail.com" ${t}${fresh}`, why: 'No custom domain or email identity yet' }
+            ]
+          },
+          x: {
+            tail: '',
+            items: () => [
+              { title: 'Direct design requests', q: `site:x.com ("need a logo" OR "need a website" OR "looking for a designer") "${loc}"${fresh}`, why: 'People actively asking for your exact service' },
+              { title: 'Founders launching soon', q: `site:x.com ("launching" OR "building") "${niche}" "${loc}"${fresh}`, why: 'Early startups before they lock in a designer' },
+              { title: 'Business profiles (WhatsApp)', q: `site:x.com "${niche}" "${loc}" "wa.me"${fresh}`, why: 'Active sellers relying only on WhatsApp links' },
+              { title: 'Rebrand / site feedback', q: `site:x.com ("website redesign" OR "rebrand" OR "ui/ux") "${niche}"${fresh}`, why: 'Brands already thinking about upgrading' }
+            ]
+          },
+          facebook: {
+            tail: '-inurl:/posts/ -inurl:/videos/',
+            items: (t) => [
+              { title: 'Local business pages', q: `site:facebook.com "${niche}" "${loc}" "WhatsApp" ${t}${fresh}`, why: 'Established SMEs with no modern website' },
+              { title: 'Nationwide delivery pages', q: `site:facebook.com "${niche}" "${loc}" "nationwide delivery" ${t}${fresh}`, why: 'Active product businesses ready to scale' },
+              { title: 'Gmail-only pages', q: `site:facebook.com "${niche}" "${loc}" "@gmail.com" ${t}${fresh}`, why: 'No domain email or polished brand presence' },
+              { title: 'DM / call to order', q: `site:facebook.com "${niche}" "${loc}" ("call to order" OR "send a DM") ${t}${fresh}`, why: 'High-friction ordering you can fix with a site' }
+            ]
+          },
+          web: {
+            tail: '',
+            items: () => [
+              { title: 'Using free Wix / WordPress subdomain', q: `(site:wixsite.com OR site:wordpress.com OR site:blogspot.com) "${niche}" "${loc}"${fresh}`, why: 'Already want a site, clearly need a pro upgrade' },
+              { title: 'Linktree / Carrd / Selar pages', q: `(site:linktr.ee OR site:carrd.co OR site:selar.co) "${niche}" "${loc}"${fresh}`, why: 'Selling online without a custom branded website' },
+              { title: 'Outdated copyright footer', q: `"${niche}" "${loc}" ("© 2019" OR "© 2020" OR "© 2021") "contact"${fresh}`, why: 'Old neglected site ready for a redesign pitch' },
+              { title: 'Local directories (no site)', q: `(site:jiji.ng OR site:vconnect.com) "${niche}" "${loc}" "${extra}"${fresh}`, why: 'Verified businesses listing products manually' }
+            ]
+          }
+        };
+
+        const active = sets[dorkPlatform] || sets.instagram;
+        const defs = active.items(active.tail);
         const box = document.getElementById('dork-list');
         box.innerHTML = defs.map((d) => `
           <div class="dork-row">
@@ -1596,6 +1692,26 @@
 
       ['dork-niche', 'dork-location', 'dork-extra'].forEach((id) => {
         document.getElementById(id).addEventListener('input', renderDorks);
+      });
+      document.getElementById('dork-fresh').addEventListener('change', renderDorks);
+      document.querySelectorAll('#dork-platforms .chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          dorkPlatform = chip.dataset.dplatform;
+          document.querySelectorAll('#dork-platforms .chip').forEach((c) => c.classList.toggle('is-active', c === chip));
+          renderDorks();
+        });
+      });
+      document.querySelectorAll('[data-set-niche]').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          document.getElementById('dork-niche').value = chip.dataset.setNiche;
+          renderDorks();
+        });
+      });
+      document.querySelectorAll('[data-set-loc]').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          document.getElementById('dork-location').value = chip.dataset.setLoc;
+          renderDorks();
+        });
       });
 
       document.getElementById('scout-settings-form').addEventListener('submit', async (e) => {

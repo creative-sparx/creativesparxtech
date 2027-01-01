@@ -1216,6 +1216,7 @@
     const ci = cs.querySelector('#ci');
     const full = { top: '0px', left: '0px', width: '100%', height: '100%', borderRadius: '0px' };
     const cardOf = (id) => document.querySelector(`.project-card[data-project-key="${id}"]`);
+    window.CREATIVE_SPARX_CASES = CASES;
     let curId = null;
 
     const renderCase = (p, i) => {
@@ -2003,6 +2004,92 @@
           if (billing) url.searchParams.set('billing', billing);
           window.location.href = url.toString();
         });
+      });
+    }
+
+    /* Sync project covers, copy, visibility & case study galleries from Supabase */
+    const projCards = [...document.querySelectorAll('.project-card[data-project-key]')];
+    if (projCards.length) {
+      Promise.all([
+        sbApi.fetchPublicTable('projects', 'select=id,slug,title,category,tag_label,summary,client_name,year,services,cover_url,story_md,sort_order,is_published&order=sort_order.asc'),
+        sbApi.fetchPublicTable('project_media', 'select=project_id,media_url,alt_text,caption,layout_hint,sort_order&order=sort_order.asc')
+      ]).then(([projects, media]) => {
+        if (!projects.length) return;
+        const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        const bySlug = new Map(projects.map((p) => [String(p.slug || '').trim().toLowerCase(), p]));
+        const mediaByPid = new Map();
+        (media || []).forEach((m) => {
+          if (!mediaByPid.has(m.project_id)) mediaByPid.set(m.project_id, []);
+          mediaByPid.get(m.project_id).push(m);
+        });
+
+        projCards.forEach((card) => {
+          const slug = String(card.dataset.projectKey || '').trim().toLowerCase();
+          const p = bySlug.get(slug);
+          if (!p) return;
+
+          if (p.is_published === false) {
+            card.hidden = true;
+            return;
+          }
+          card.hidden = false;
+
+          if (p.category) card.dataset.category = p.category;
+          const tagEl = card.querySelector('.project-card-top .tag');
+          if (tagEl && p.tag_label) tagEl.textContent = p.tag_label;
+
+          const h3 = card.querySelector('.project-card-copy h3');
+          if (h3 && p.title) {
+            const arrow = h3.querySelector('svg');
+            h3.textContent = `${p.title} `;
+            if (arrow) h3.append(arrow);
+          }
+
+          const descEl = card.querySelector('.project-card-copy p');
+          if (descEl && p.summary) descEl.textContent = p.summary;
+
+          if (p.cover_url) {
+            const art = card.querySelector('.project-art');
+            if (art) {
+              const existingImg = art.querySelector('img');
+              if (existingImg) {
+                existingImg.src = p.cover_url;
+                existingImg.alt = `${p.title || slug} showcase`;
+              } else {
+                art.className = 'project-art';
+                art.innerHTML = `<img src="${esc(p.cover_url)}" alt="${esc(p.title || slug)} showcase" loading="lazy" decoding="async">`;
+              }
+            }
+          }
+        });
+
+        /* Sync live Case Study overlay data (CASES) so hero cover, copy & gallery match */
+        const cases = window.CREATIVE_SPARX_CASES;
+        if (Array.isArray(cases)) {
+          cases.forEach((c) => {
+            const p = bySlug.get(String(c.id || '').toLowerCase());
+            if (!p) return;
+            if (p.title) c.t = p.title;
+            if (p.client_name) c.client = p.client_name;
+            if (p.year) c.year = p.year;
+            if (p.tag_label) c.tag = p.tag_label;
+            if (p.summary) c.desc = p.summary;
+            if (Array.isArray(p.services) && p.services.length) c.services = p.services.join(' · ');
+            if (p.cover_url) c.hero = p.cover_url;
+            if (p.story_md && p.story_md.trim()) {
+              c.info = p.story_md.split(/\n{2,}/).map((para) => para.trim()).filter(Boolean);
+            }
+            const extraMedia = mediaByPid.get(p.id) || [];
+            if (extraMedia.length) {
+              const layoutMap = { full: 'full', half: 'split', triptych: 'triptych', mosaic: 'mosaic' };
+              const appended = extraMedia.map((m) => ({
+                layout: layoutMap[m.layout_hint] || 'full',
+                items: [{ src: m.media_url, cap: m.caption || m.alt_text || '' }]
+              }));
+              c.rows = [...(c.rows || []), ...appended];
+            }
+          });
+        }
       });
     }
 
