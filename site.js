@@ -1411,13 +1411,24 @@
       }, 320);
     }
 
-    workCards.forEach((card) => {
-      card.addEventListener('click', (event) => {
+    const workGridEl = document.querySelector('.work-grid');
+    if (workGridEl) {
+      workGridEl.addEventListener('click', (event) => {
+        const card = event.target.closest('.project-card[data-project-key]');
+        if (!card || !workGridEl.contains(card)) return;
         if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
         openCase(card.dataset.projectKey);
       });
-    });
+    } else {
+      workCards.forEach((card) => {
+        card.addEventListener('click', (event) => {
+          if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          openCase(card.dataset.projectKey);
+        });
+      });
+    }
 
     /* Allow showreel link (#case-*) to open the case study overlay directly */
     document.querySelectorAll('[data-showreel-link]').forEach((reelLink) => {
@@ -2023,12 +2034,31 @@
           mediaByPid.get(m.project_id).push(m);
         });
 
+        const buildMediaRows = (extraMedia) => {
+          if (!extraMedia || !extraMedia.length) return [];
+          const layoutMap = { full: 'full', half: 'split', triptych: 'triptych', mosaic: 'mosaic' };
+          const maxPerRow = { full: 1, split: 2, triptych: 3, mosaic: 2 };
+          const appended = [];
+          extraMedia.forEach((m) => {
+            const layout = layoutMap[m.layout_hint] || 'full';
+            const item = { src: m.media_url, cap: m.caption || m.alt_text || '' };
+            const prev = appended[appended.length - 1];
+            if (prev && prev.layout === layout && prev.items.length < (maxPerRow[layout] || 1)) {
+              prev.items.push(item);
+            } else {
+              appended.push({ layout, items: [item] });
+            }
+          });
+          return appended;
+        };
+
+        /* Update existing cards */
+        const existingSlugs = new Set();
         projCards.forEach((card) => {
           const slug = String(card.dataset.projectKey || '').trim().toLowerCase();
+          existingSlugs.add(slug);
           const p = bySlug.get(slug);
-          if (!p) return;
-
-          if (p.is_published === false) {
+          if (!p || p.is_published === false) {
             card.hidden = true;
             return;
           }
@@ -2063,12 +2093,16 @@
           }
         });
 
-        /* Sync live Case Study overlay data (CASES) so hero cover, copy & gallery match */
+        /* Sync existing Case Study overlay data (CASES) & prune deleted ones */
         const cases = window.CREATIVE_SPARX_CASES;
         if (Array.isArray(cases)) {
-          cases.forEach((c) => {
+          for (let i = cases.length - 1; i >= 0; i -= 1) {
+            const c = cases[i];
             const p = bySlug.get(String(c.id || '').toLowerCase());
-            if (!p) return;
+            if (!p || p.is_published === false) {
+              cases.splice(i, 1);
+              continue;
+            }
             if (p.title) c.t = p.title;
             if (p.client_name) c.client = p.client_name;
             if (p.year) c.year = p.year;
@@ -2079,23 +2113,71 @@
             if (p.story_md && p.story_md.trim()) {
               c.info = p.story_md.split(/\n{2,}/).map((para) => para.trim()).filter(Boolean);
             }
-            const extraMedia = mediaByPid.get(p.id) || [];
-            if (extraMedia.length) {
-              const layoutMap = { full: 'full', half: 'split', triptych: 'triptych', mosaic: 'mosaic' };
-              const maxPerRow = { full: 1, split: 2, triptych: 3, mosaic: 2 };
-              const appended = [];
-              extraMedia.forEach((m) => {
-                const layout = layoutMap[m.layout_hint] || 'full';
-                const item = { src: m.media_url, cap: m.caption || m.alt_text || '' };
-                const prev = appended[appended.length - 1];
-                if (prev && prev.layout === layout && prev.items.length < (maxPerRow[layout] || 1)) {
-                  prev.items.push(item);
-                } else {
-                  appended.push({ layout, items: [item] });
-                }
+            const appended = buildMediaRows(mediaByPid.get(p.id));
+            if (appended.length) c.rows = [...(c.rows || []), ...appended];
+          }
+        }
+
+        /* Append NEW published projects added via Studio OS Admin */
+        const workGrid = document.querySelector('.work-grid');
+        if (workGrid) {
+          const ARROW_SVG = '<svg class="cs-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>';
+          projects.forEach((p) => {
+            const slug = String(p.slug || '').trim().toLowerCase();
+            if (!slug || existingSlugs.has(slug) || p.is_published === false) return;
+            const cat = p.category === 'brand' ? 'brand' : 'web';
+            const artHtml = p.cover_url
+              ? `<div class="project-art" data-transition-art data-scroll-parallax="0.035" aria-hidden="true"><img src="${esc(p.cover_url)}" alt="${esc(p.title)} showcase" loading="lazy" decoding="async"></div>`
+              : `<div class="project-art art-learnflow" data-transition-art data-scroll-parallax="0.035" aria-hidden="true"><b>${esc(String(p.title || '').toUpperCase().slice(0, 12))}</b><i></i><i></i><i></i><span>${esc(p.tag_label || 'CASE STUDY')}</span></div>`;
+
+            const card = document.createElement('a');
+            card.className = 'rv in project-card project-compact';
+            card.dataset.category = cat;
+            card.dataset.projectTransition = '';
+            card.dataset.projectKey = slug;
+            card.href = `#case-${slug}`;
+            card.setAttribute('aria-label', `View the ${p.title} case study`);
+            card.innerHTML = `
+              <div class="project-card-top"><span class="tag">${esc(p.tag_label || 'Case study')}</span><span class="project-index"></span></div>
+              ${artHtml}
+              <div class="project-card-copy">
+                <h3 class="d">${esc(p.title)} ${ARROW_SVG}</h3>
+                <p>${esc(p.summary || '')}</p>
+                <span class="project-cta">View case study ${ARROW_SVG}</span>
+              </div>
+              <span class="project-cursor" aria-hidden="true"><span>View now ${ARROW_SVG}</span></span>`;
+            workGrid.append(card);
+
+            if (Array.isArray(cases) && !cases.some((c) => c.id === slug)) {
+              const storyParas = p.story_md && p.story_md.trim()
+                ? p.story_md.split(/\n{2,}/).map((para) => para.trim()).filter(Boolean)
+                : (p.summary ? [p.summary] : []);
+              cases.push({
+                id: slug,
+                t: p.title || slug,
+                client: p.client_name || p.title || slug,
+                year: p.year || '2027',
+                tag: p.tag_label || 'Case study',
+                bg: '#111111',
+                fg: '#ffffff',
+                accent: '#D44001',
+                accentInk: '#ffffff',
+                headline: p.summary || p.title || '',
+                desc: p.summary || '',
+                services: Array.isArray(p.services) && p.services.length ? p.services.join(' · ') : (p.tag_label || 'Design & Development'),
+                hero: p.cover_url || '',
+                rows: buildMediaRows(mediaByPid.get(p.id)),
+                info: storyParas
               });
-              c.rows = [...(c.rows || []), ...appended];
             }
+          });
+
+          /* Refresh visible project index numbers (01 / 06, ...) */
+          const visibleCards = [...workGrid.querySelectorAll('.project-card')].filter((el) => !el.hidden);
+          const totalPad = String(visibleCards.length).padStart(2, '0');
+          visibleCards.forEach((el, idx) => {
+            const idxEl = el.querySelector('.project-index');
+            if (idxEl) idxEl.textContent = `${String(idx + 1).padStart(2, '0')} / ${totalPad}`;
           });
         }
       });
