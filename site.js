@@ -1244,29 +1244,29 @@
         <div class="cx">
           <button class="cs-back" id="cb" type="button">${SVG_LEFT} Back</button>
           <span class="cs-pill-title">${p.t}: Case Study</span>
-          <span style="font-size:13px;opacity:.72">0${i + 1} / 0${CASES.length}</span>
+          <span style="font-size:13px;opacity:.72">${String(i + 1).padStart(2, '0')} / ${String(CASES.length).padStart(2, '0')}</span>
         </div>
         ${heroHtml}
         <div class="cw">
           <div class="cs-intro-block">
-            <div class="cs-intro-year">${p.year} · ${p.tag}</div>
-            <h2 class="cs-intro-lead">${p.headline}</h2>
+            <div class="cs-intro-year">${p.year || ''} · ${p.tag || ''}</div>
+            <h2 class="cs-intro-lead">${p.headline || p.t || ''}</h2>
             <div class="cs-meta-stack">
-              <div><small>Client</small><span>${p.client}</span></div>
-              <div><small>Year</small><span>${p.year}</span></div>
-              <div><small>Services</small><span>${p.svcList.join('<br>')}</span></div>
+              <div><small>Client</small><span>${p.client || p.t || ''}</span></div>
+              <div><small>Year</small><span>${p.year || ''}</span></div>
+              <div><small>Services</small><span>${(p.svcList || []).join('<br>')}</span></div>
             </div>
           </div>
           ${rowsHtml ? `<div class="cs-gallery-stack">${rowsHtml}</div>` : ''}
           <div class="cs-info-end">
             <div class="cs-info-body">
               <h3>Project information</h3>
-              ${p.story.map((para) => `<p>${para}</p>`).join('')}
+              ${(p.story || []).map((para) => `<p>${para}</p>`).join('')}
             </div>
             <div>
               <h3>Credits</h3>
               <ul class="cs-credits-list">
-                ${p.credits.map(([role, name]) => `<li><b>${role}:</b> ${name}</li>`).join('')}
+                ${(p.credits || []).map(([role, name]) => `<li><b>${role}:</b> ${name}</li>`).join('')}
               </ul>
             </div>
           </div>
@@ -1276,9 +1276,9 @@
           </div>
           <button class="cs-next-card nx" type="button" data-n="${n.id}" aria-label="Open next case study: ${n.t}">
             <div>
-              <span class="cs-next-eyebrow">Next project · 0${((i + 1) % CASES.length) + 1} / 0${CASES.length}</span>
+              <span class="cs-next-eyebrow">Next project · ${String(((i + 1) % CASES.length) + 1).padStart(2, '0')} / ${String(CASES.length).padStart(2, '0')}</span>
               <h3 class="cs-next-title">${n.t}</h3>
-              <p class="cs-next-desc">${n.headline}</p>
+              <p class="cs-next-desc">${n.headline || ''}</p>
               <span class="cs-next-cta">View project ${SVG_RIGHT}</span>
             </div>
             <div class="cs-next-thumb">
@@ -2054,15 +2054,20 @@
 
         /* Update existing cards */
         const existingSlugs = new Set();
+        const deletedLayoutClasses = [];
         projCards.forEach((card) => {
           const slug = String(card.dataset.projectKey || '').trim().toLowerCase();
           existingSlugs.add(slug);
           const p = bySlug.get(slug);
           if (!p || p.is_published === false) {
+            const layoutCls = ['project-featured', 'project-wide', 'project-full', 'project-compact'].find((cls) => card.classList.contains(cls)) || 'project-compact';
+            deletedLayoutClasses.push(layoutCls);
             card.hidden = true;
+            card.style.display = 'none';
             return;
           }
           card.hidden = false;
+          card.style.display = '';
 
           if (p.category) card.dataset.category = p.category;
           const tagEl = card.querySelector('.project-card-top .tag');
@@ -2107,11 +2112,11 @@
             if (p.client_name) c.client = p.client_name;
             if (p.year) c.year = p.year;
             if (p.tag_label) c.tag = p.tag_label;
-            if (p.summary) c.desc = p.summary;
-            if (Array.isArray(p.services) && p.services.length) c.services = p.services.join(' · ');
+            if (p.summary) c.headline = p.summary;
+            if (Array.isArray(p.services) && p.services.length) c.svcList = p.services;
             if (p.cover_url) c.hero = p.cover_url;
             if (p.story_md && p.story_md.trim()) {
-              c.info = p.story_md.split(/\n{2,}/).map((para) => para.trim()).filter(Boolean);
+              c.story = p.story_md.split(/\n{2,}/).map((para) => para.trim()).filter(Boolean);
             }
             const appended = buildMediaRows(mediaByPid.get(p.id));
             if (appended.length) c.rows = [...(c.rows || []), ...appended];
@@ -2130,8 +2135,10 @@
               ? `<div class="project-art" data-transition-art data-scroll-parallax="0.035" aria-hidden="true"><img src="${esc(p.cover_url)}" alt="${esc(p.title)} showcase" loading="lazy" decoding="async"></div>`
               : `<div class="project-art art-learnflow" data-transition-art data-scroll-parallax="0.035" aria-hidden="true"><b>${esc(String(p.title || '').toUpperCase().slice(0, 12))}</b><i></i><i></i><i></i><span>${esc(p.tag_label || 'CASE STUDY')}</span></div>`;
 
+            // Inherit deleted slot's layout class so landing page grid stays balanced
+            const slotLayout = deletedLayoutClasses.shift() || 'project-compact';
             const card = document.createElement('a');
-            card.className = 'rv in project-card project-compact';
+            card.className = `rv in project-card ${slotLayout}`;
             card.dataset.category = cat;
             card.dataset.projectTransition = '';
             card.dataset.projectKey = slug;
@@ -2151,7 +2158,10 @@
             if (Array.isArray(cases) && !cases.some((c) => c.id === slug)) {
               const storyParas = p.story_md && p.story_md.trim()
                 ? p.story_md.split(/\n{2,}/).map((para) => para.trim()).filter(Boolean)
-                : (p.summary ? [p.summary] : []);
+                : (p.summary ? [p.summary] : ['Case study details coming soon.']);
+              const svcItems = Array.isArray(p.services) && p.services.length
+                ? p.services
+                : (p.tag_label ? p.tag_label.split('·').map((s) => s.trim()).filter(Boolean) : ['Design & Development']);
               cases.push({
                 id: slug,
                 t: p.title || slug,
@@ -2162,17 +2172,30 @@
                 fg: '#ffffff',
                 accent: '#D44001',
                 accentInk: '#ffffff',
+                svcList: svcItems,
                 headline: p.summary || p.title || '',
-                desc: p.summary || '',
-                services: Array.isArray(p.services) && p.services.length ? p.services.join(' · ') : (p.tag_label || 'Design & Development'),
                 hero: p.cover_url || '',
                 rows: buildMediaRows(mediaByPid.get(p.id)),
-                info: storyParas
+                story: storyParas,
+                credits: [
+                  ['Studio', 'Creative Sparx Studio'],
+                  ['Creative Direction', 'John Otolorin']
+                ]
               });
             }
           });
 
-          /* Refresh visible project index numbers (01 / 06, ...) */
+          /* Cap landing page (#work with .work-more) to at most 5 visible projects */
+          const isHomeCapped = Boolean(document.querySelector('[data-work-cap="5"]'));
+          const activeCards = [...workGrid.querySelectorAll('.project-card')].filter((el) => !el.hidden);
+          if (isHomeCapped && activeCards.length > 5) {
+            activeCards.slice(5).forEach((el) => {
+              el.hidden = true;
+              el.style.display = 'none';
+            });
+          }
+
+          /* Refresh visible project index numbers (01 / 05, ...) */
           const visibleCards = [...workGrid.querySelectorAll('.project-card')].filter((el) => !el.hidden);
           const totalPad = String(visibleCards.length).padStart(2, '0');
           visibleCards.forEach((el, idx) => {
