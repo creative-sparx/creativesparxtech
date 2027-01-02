@@ -593,7 +593,19 @@
                     .project-art,
                     .project-card:not(.project-featured) .project-art,
                     .project-card.project-featured .project-art {
-                        height: 100%
+                        position: absolute;
+                        inset: 0;
+                        width: 100%;
+                        height: 100%;
+                    }
+
+                    .project-art img {
+                        position: absolute;
+                        inset: 0;
+                        width: 100%;
+                        height: 100%;
+                        object-fit: cover;
+                        object-position: center;
                     }
 
                     .project-card .art-kova b {

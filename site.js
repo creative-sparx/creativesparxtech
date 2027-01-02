@@ -893,54 +893,55 @@
   });
 
   /* ── Custom cursor on project cards (subtle lerped pill, no native cursor) ── */
-  if (!motionOff && finePointer.matches) {
-    document.querySelectorAll('.project-card').forEach((card) => {
-      let currentX = 0;
-      let currentY = 0;
-      let targetX = 0;
-      let targetY = 0;
-      let rafId = null;
-      let isHovered = false;
+  const bindProjectCursor = (card) => {
+    if (motionOff || !finePointer.matches || !card || card.dataset.cursorBound === '1') return;
+    card.dataset.cursorBound = '1';
+    let currentX = 0;
+    let currentY = 0;
+    let targetX = 0;
+    let targetY = 0;
+    let rafId = null;
+    let isHovered = false;
 
-      const tick = () => {
-        const dx = targetX - currentX;
-        const dy = targetY - currentY;
-        currentX += dx * 0.28;
-        currentY += dy * 0.28;
-        card.style.setProperty('--cursor-x', `${currentX.toFixed(1)}px`);
-        card.style.setProperty('--cursor-y', `${currentY.toFixed(1)}px`);
+    const tick = () => {
+      const dx = targetX - currentX;
+      const dy = targetY - currentY;
+      currentX += dx * 0.28;
+      currentY += dy * 0.28;
+      card.style.setProperty('--cursor-x', `${currentX.toFixed(1)}px`);
+      card.style.setProperty('--cursor-y', `${currentY.toFixed(1)}px`);
 
-        if (isHovered || Math.abs(dx) > 0.2 || Math.abs(dy) > 0.2) {
-          rafId = window.requestAnimationFrame(tick);
-        } else {
-          rafId = null;
-        }
-      };
+      if (isHovered || Math.abs(dx) > 0.2 || Math.abs(dy) > 0.2) {
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        rafId = null;
+      }
+    };
 
-      card.addEventListener('pointerenter', (event) => {
-        if (event.pointerType === 'touch') return;
-        const bounds = card.getBoundingClientRect();
-        targetX = currentX = event.clientX - bounds.left;
-        targetY = currentY = event.clientY - bounds.top;
-        card.style.setProperty('--cursor-x', `${currentX.toFixed(1)}px`);
-        card.style.setProperty('--cursor-y', `${currentY.toFixed(1)}px`);
-        isHovered = true;
-        if (!rafId) rafId = window.requestAnimationFrame(tick);
-      });
-
-      card.addEventListener('pointermove', (event) => {
-        if (event.pointerType === 'touch') return;
-        const bounds = card.getBoundingClientRect();
-        targetX = event.clientX - bounds.left;
-        targetY = event.clientY - bounds.top;
-        if (!rafId) rafId = window.requestAnimationFrame(tick);
-      });
-
-      card.addEventListener('pointerleave', () => {
-        isHovered = false;
-      });
+    card.addEventListener('pointerenter', (event) => {
+      if (event.pointerType === 'touch') return;
+      const bounds = card.getBoundingClientRect();
+      targetX = currentX = event.clientX - bounds.left;
+      targetY = currentY = event.clientY - bounds.top;
+      card.style.setProperty('--cursor-x', `${currentX.toFixed(1)}px`);
+      card.style.setProperty('--cursor-y', `${currentY.toFixed(1)}px`);
+      isHovered = true;
+      if (!rafId) rafId = window.requestAnimationFrame(tick);
     });
-  }
+
+    card.addEventListener('pointermove', (event) => {
+      if (event.pointerType === 'touch') return;
+      const bounds = card.getBoundingClientRect();
+      targetX = event.clientX - bounds.left;
+      targetY = event.clientY - bounds.top;
+      if (!rafId) rafId = window.requestAnimationFrame(tick);
+    });
+
+    card.addEventListener('pointerleave', () => {
+      isHovered = false;
+    });
+  };
+  document.querySelectorAll('.project-card').forEach(bindProjectCursor);
 
   /* ── index2.html Expanding Case Study Overlay (.project-card) ──── */
   (() => {
@@ -2157,6 +2158,7 @@
               </div>
               <span class="project-cursor" aria-hidden="true"><span>View now ${ARROW_SVG}</span></span>`;
             workGrid.append(card);
+            bindProjectCursor(card);
 
             if (Array.isArray(cases) && !cases.some((c) => c.id === slug)) {
               const storyParas = p.story_md && p.story_md.trim()
