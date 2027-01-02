@@ -2135,10 +2135,13 @@
               ? `<div class="project-art" data-transition-art data-scroll-parallax="0.035" aria-hidden="true"><img src="${esc(p.cover_url)}" alt="${esc(p.title)} showcase" loading="lazy" decoding="async"></div>`
               : `<div class="project-art art-learnflow" data-transition-art data-scroll-parallax="0.035" aria-hidden="true"><b>${esc(String(p.title || '').toUpperCase().slice(0, 12))}</b><i></i><i></i><i></i><span>${esc(p.tag_label || 'CASE STUDY')}</span></div>`;
 
-            // Inherit deleted slot's layout class so landing page grid stays balanced
+            // Inherit deleted slot's layout class; always mark is-visible so late-loaded cards never stay opacity:0
             const slotLayout = deletedLayoutClasses.shift() || 'project-compact';
             const card = document.createElement('a');
-            card.className = `rv in project-card ${slotLayout}`;
+            card.className = `rv in is-visible project-card ${slotLayout}`;
+            card.style.opacity = '1';
+            card.style.transform = 'none';
+            card.style.clipPath = 'inset(0)';
             card.dataset.category = cat;
             card.dataset.projectTransition = '';
             card.dataset.projectKey = slug;
@@ -2185,27 +2188,28 @@
             }
           });
 
-          /* On landing page, cap to 5 visible projects and keep 2x2 + 1 full banner balanced */
+          /* On landing page, cap to 5 visible projects.
+             On BOTH landing page & Work page, arrange cards cleanly so odd counts end with a full-width banner. */
           const isHomeCapped = Boolean(document.querySelector('[data-work-cap="5"]'));
           const activeCards = [...workGrid.querySelectorAll('.project-card')].filter((el) => !el.hidden);
-          if (isHomeCapped) {
-            if (activeCards.length > 5) {
-              activeCards.slice(5).forEach((el) => {
-                el.hidden = true;
-                el.style.display = 'none';
-              });
-            }
-            const shown = [...workGrid.querySelectorAll('.project-card')].filter((el) => !el.hidden);
-            shown.forEach((el, idx) => {
-              el.classList.remove('project-full');
-              if (shown.length % 2 === 1 && idx === shown.length - 1) {
-                el.classList.add('project-full');
-              }
+          if (isHomeCapped && activeCards.length > 5) {
+            activeCards.slice(5).forEach((el) => {
+              el.hidden = true;
+              el.style.display = 'none';
             });
           }
 
-          /* Refresh visible project index numbers (01 / 05, ...) */
           const visibleCards = [...workGrid.querySelectorAll('.project-card')].filter((el) => !el.hidden);
+          visibleCards.forEach((el, idx) => {
+            el.classList.remove('project-featured', 'project-wide', 'project-full', 'project-compact');
+            if (visibleCards.length % 2 === 1 && idx === visibleCards.length - 1) {
+              el.classList.add('project-full');
+            } else {
+              el.classList.add('project-compact');
+            }
+          });
+
+          /* Refresh visible project index numbers (01 / 05, ...) */
           const totalPad = String(visibleCards.length).padStart(2, '0');
           visibleCards.forEach((el, idx) => {
             const idxEl = el.querySelector('.project-index');
