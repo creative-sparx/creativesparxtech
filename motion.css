@@ -59,6 +59,11 @@ html.lenis.lenis-smooth {
   animation: none !important
 }
 
+.gsap-motion-ready .project-card.rv {
+  clip-path: none !important;
+  transition: transform .45s cubic-bezier(.16, 1, .3, 1), border-color .35s !important;
+}
+
 /* ── Pinned floating header (index2.html pill style) ───────────────── */
 .nav.nav-pinned {
   position: fixed !important;

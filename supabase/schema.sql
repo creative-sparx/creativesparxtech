@@ -431,25 +431,25 @@ on conflict (slug) do nothing;
 
 insert into public.packages (group_key, name, badge, price_ngn, compare_ngn, price_usd, compare_usd, billing_label, meta, sort_order)
 values
-  ('brand', 'Brand Starter', null, 40000, 60000, 27, 40, '/ launch offer', '2 revisions · 5–7 working days', 1),
-  ('brand', 'Brand Standard', 'FULL IDENTITY', 120000, null, 80, null, '/ project', '3 revisions · 10–14 working days', 2),
-  ('brand', 'Brand Complete', null, 250000, null, 165, null, '/ project', '3 revisions + 30-day support · 3–5 weeks', 3),
-  ('web', 'Website Basic', null, 120000, null, 80, null, '/ project', '2 revisions · 7–10 working days', 1),
-  ('web', 'Website + Brand Kit', 'MOST POPULAR', 150000, 200000, 100, 135, '/ offer', '2 revisions · 10–14 working days', 2),
-  ('web', 'Business Website', null, 320000, null, 215, null, '/ project', '3 revisions · 3–4 weeks', 3),
-  ('web', 'Online Store', null, 500000, null, 335, null, 'From', 'Quoted after brief · 4–8 weeks', 4),
-  ('startup', 'Startup Launch', null, 350000, null, 235, null, '/ project', '3 revisions · 3–4 weeks', 1),
-  ('startup', 'Startup MVP', 'FULL MVP', 900000, null, 600, null, 'From', '50% deposit · 6–10 weeks', 2),
-  ('startup', 'Startup Partner', null, 150000, null, 100, null, '/ month', 'Minimum 3 months', 3),
-  ('uiux', 'UI Starter', null, 80000, null, 55, null, '/ project', 'Up to 8 screens · 2 revisions', 1),
-  ('uiux', 'UI Standard', null, 150000, null, 100, null, '/ project', 'Up to 20 screens · 3 revisions', 2),
-  ('uiux', 'UI Product', null, 300000, null, 200, null, '/ project', 'Up to 40 screens · 3 revisions', 3),
-  ('social', 'Starter', null, 20000, 25000, 14, 17, '/ month', '4 designs · 2 revisions each', 1),
-  ('social', 'Growth', 'MOST POPULAR', 36000, 45000, 24, 30, '/ month', '8 designs · 2 revisions each', 2),
-  ('social', 'Pro', null, 50000, 65000, 34, 45, '/ month', '12 designs · 3 revisions each', 3),
-  ('maintenance', 'Care Basic', null, 15000, null, 10, null, '/ month', 'Backups, updates & 1 edit/mo', 1),
-  ('maintenance', 'Care Standard', null, 30000, null, 20, null, '/ month', 'Speed check, report & 3 hrs edits', 2),
-  ('maintenance', 'Care Pro', null, 60000, null, 40, null, '/ month', '8 hrs edits + 24h reply SLA', 3)
+  ('brand', 'Brand Starter', null, 75000, null, 450, null, '/ project', '2 revisions · 5–7 working days', 1),
+  ('brand', 'Brand Standard', 'FULL IDENTITY', 180000, null, 1200, null, '/ project', '3 revisions · 10–14 working days', 2),
+  ('brand', 'Brand Complete', null, 350000, null, 2500, null, '/ project', '3 revisions + 30-day support · 3–5 weeks', 3),
+  ('web', 'Website Basic', null, 130000, null, 900, null, '/ project', '2 revisions · 7–10 working days', 1),
+  ('web', 'Website + Brand Kit', 'MOST POPULAR', 220000, null, 1500, null, '/ project', '2 revisions · 10–14 working days', 2),
+  ('web', 'Business Website', null, 300000, null, 2200, null, '/ project', '3 revisions · 3–4 weeks', 3),
+  ('web', 'Online Store', null, 400000, null, 3500, null, 'From', 'Quoted after brief · 4–8 weeks', 4),
+  ('startup', 'Startup Launch', null, 400000, null, 2500, null, '/ project', '3 revisions · 3–4 weeks', 1),
+  ('startup', 'Startup MVP', 'FULL MVP', 1200000, null, 8500, null, 'From', '50% deposit · 6–10 weeks', 2),
+  ('startup', 'Startup Partner', null, 180000, null, 1200, null, '/ month', 'Minimum 3 months', 3),
+  ('uiux', 'UI Starter', null, 100000, null, 750, null, '/ project', 'Up to 8 screens · 2 revisions', 1),
+  ('uiux', 'UI Standard', null, 220000, null, 1800, null, '/ project', 'Up to 20 screens · 3 revisions', 2),
+  ('uiux', 'UI Product', null, 500000, null, 4500, null, '/ project', 'Up to 40 screens · 3 revisions', 3),
+  ('social', 'Starter', null, 32000, null, 240, null, '/ month', '4 designs · 2 revisions each', 1),
+  ('social', 'Growth', 'MOST POPULAR', 60000, null, 440, null, '/ month', '8 designs · 2 revisions each', 2),
+  ('social', 'Pro', null, 84000, null, 600, null, '/ month', '12 designs · 3 revisions each', 3),
+  ('maintenance', 'Care Basic', null, 15000, null, 45, null, '/ month', 'Backups, updates & 1 edit/mo', 1),
+  ('maintenance', 'Care Standard', null, 30000, null, 120, null, '/ month', 'Speed check, report & 3 hrs edits', 2),
+  ('maintenance', 'Care Pro', null, 60000, null, 280, null, '/ month', '8 hrs edits + 24h reply SLA', 3)
 on conflict (name) do nothing;
 
 -- ── 11. IG Prospecting Tracker (30-Day Client Scouting) ──────────────
