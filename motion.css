@@ -1650,7 +1650,7 @@ body.menu-open {
 }
 
 .cw {
-  padding: 0 clamp(16px, 4vw, 64px) 120px;
+  padding: 0 clamp(16px, 4vw, 64px) clamp(44px, 6vw, 72px);
   max-width: 1440px;
   margin: 0 auto
 }

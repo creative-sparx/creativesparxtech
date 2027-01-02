@@ -2185,13 +2185,22 @@
             }
           });
 
-          /* Cap landing page (#work with .work-more) to at most 5 visible projects */
+          /* On landing page, cap to 5 visible projects and keep 2x2 + 1 full banner balanced */
           const isHomeCapped = Boolean(document.querySelector('[data-work-cap="5"]'));
           const activeCards = [...workGrid.querySelectorAll('.project-card')].filter((el) => !el.hidden);
-          if (isHomeCapped && activeCards.length > 5) {
-            activeCards.slice(5).forEach((el) => {
-              el.hidden = true;
-              el.style.display = 'none';
+          if (isHomeCapped) {
+            if (activeCards.length > 5) {
+              activeCards.slice(5).forEach((el) => {
+                el.hidden = true;
+                el.style.display = 'none';
+              });
+            }
+            const shown = [...workGrid.querySelectorAll('.project-card')].filter((el) => !el.hidden);
+            shown.forEach((el, idx) => {
+              el.classList.remove('project-full');
+              if (shown.length % 2 === 1 && idx === shown.length - 1) {
+                el.classList.add('project-full');
+              }
             });
           }
 
