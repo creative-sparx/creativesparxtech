@@ -316,11 +316,16 @@ create table if not exists public.testimonials (
   author_name text not null,
   author_role text not null,
   avatar_initials text not null,
+  country_flag text not null default '',
   is_dark boolean not null default false,
   sort_order integer not null default 100,
   is_published boolean not null default true,
   created_at timestamptz not null default now()
 );
+
+-- Safe upgrade if table already exists without country_flag
+alter table public.testimonials
+  add column if not exists country_flag text not null default '';
 
 alter table public.testimonials enable row level security;
 

@@ -1736,10 +1736,16 @@
                     margin-top: 4px
                 }
 
-                /* ── Testimonials Section ── */
+                /* ── Testimonials Section (modern animated editorial cards) ── */
                 .testimonials-section {
                     background: #ffffff;
-                    color: #111111
+                    color: #111111;
+                    position: relative;
+                    overflow: clip
+                }
+
+                .testimonials-section[hidden] {
+                    display: none !important
                 }
 
                 .testimonials-head {
@@ -1748,44 +1754,84 @@
                     justify-content: space-between;
                     flex-wrap: wrap;
                     gap: 20px;
-                    margin-bottom: clamp(36px, 5vw, 56px)
+                    margin-bottom: clamp(32px, 4.5vw, 52px)
                 }
 
                 .testimonials-grid {
                     display: grid;
-                    grid-template-columns: repeat(3, minmax(0, 1fr));
+                    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
                     gap: 22px;
                     align-items: stretch
                 }
 
+                @keyframes t-card-enter {
+                    from {
+                        opacity: 0;
+                        transform: translateY(26px) scale(.97);
+                        filter: blur(8px)
+                    }
+                    to {
+                        opacity: 1;
+                        transform: translateY(0) scale(1);
+                        filter: blur(0)
+                    }
+                }
+
                 .t-card {
+                    position: relative;
                     border-radius: 26px;
-                    padding: clamp(24px, 3vw, 34px);
-                    background: #F2EEE9;
-                    border: 1px solid rgba(17, 17, 17, .08);
+                    padding: clamp(26px, 3vw, 36px);
+                    background: linear-gradient(160deg, #F6F3EF 0%, #EFEAE3 100%);
+                    border: 1px solid rgba(17, 17, 17, .09);
                     display: flex;
                     flex-direction: column;
                     justify-content: space-between;
-                    gap: 28px;
-                    transition: transform .35s cubic-bezier(.16, 1, .3, 1), box-shadow .35s ease
+                    gap: 26px;
+                    overflow: hidden;
+                    animation: t-card-enter .75s cubic-bezier(.16, 1, .3, 1) both;
+                    animation-delay: var(--t-delay, 0ms);
+                    transition: transform .4s cubic-bezier(.16, 1, .3, 1), box-shadow .4s ease, border-color .35s ease
+                }
+
+                .t-card::before {
+                    content: "";
+                    position: absolute;
+                    top: 0;
+                    left: 0;
+                    right: 0;
+                    height: 3px;
+                    background: linear-gradient(90deg, #D44001, rgba(212, 64, 1, 0));
+                    opacity: 0;
+                    transition: opacity .35s ease
                 }
 
                 .t-card:hover {
-                    transform: translateY(-6px);
-                    box-shadow: 0 20px 48px rgba(17, 17, 17, .08)
+                    transform: translateY(-7px);
+                    border-color: rgba(212, 64, 1, .28);
+                    box-shadow: 0 26px 56px rgba(17, 17, 17, .1)
+                }
+
+                .t-card:hover::before {
+                    opacity: 1
                 }
 
                 .t-card.is-dark {
-                    background: #111111;
+                    background: radial-gradient(circle at top right, rgba(212, 64, 1, .16), transparent 55%), #101010;
                     color: #ffffff;
-                    border-color: rgba(255, 255, 255, .1)
+                    border-color: rgba(255, 255, 255, .12)
+                }
+
+                .t-card.is-dark:hover {
+                    border-color: rgba(212, 64, 1, .5);
+                    box-shadow: 0 28px 64px rgba(0, 0, 0, .28)
                 }
 
                 .t-card-top {
                     display: flex;
                     align-items: center;
                     justify-content: space-between;
-                    gap: 12px
+                    gap: 10px;
+                    flex-wrap: wrap
                 }
 
                 .t-pill {
@@ -1798,16 +1844,49 @@
                     font: 600 11px/1 Inter, sans-serif;
                     letter-spacing: .08em;
                     text-transform: uppercase;
-                    color: rgba(17, 17, 17, .74)
+                    color: rgba(17, 17, 17, .76)
                 }
 
                 .t-card.is-dark .t-pill {
                     background: rgba(255, 255, 255, .1);
-                    color: rgba(255, 255, 255, .82)
+                    color: rgba(255, 255, 255, .86)
+                }
+
+                .t-country {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 6px;
+                    padding: 6px 11px;
+                    border-radius: 999px;
+                    background: #ffffff;
+                    border: 1px solid rgba(17, 17, 17, .1);
+                    font: 600 11.5px/1 Inter, sans-serif;
+                    color: #111111;
+                    white-space: nowrap
+                }
+
+                .t-card.is-dark .t-country {
+                    background: rgba(255, 255, 255, .08);
+                    border-color: rgba(255, 255, 255, .14);
+                    color: #ffffff
+                }
+
+                .t-quote-wrap {
+                    position: relative;
+                    flex: 1
+                }
+
+                .t-quote-mark {
+                    display: block;
+                    font: 800 56px/.65 Georgia, serif;
+                    color: #D44001;
+                    opacity: .55;
+                    margin-bottom: 10px;
+                    user-select: none
                 }
 
                 .t-quote {
-                    font: 500 clamp(17px, 1.45vw, 20px)/1.58 Inter, sans-serif;
+                    font: 500 clamp(17px, 1.4vw, 20px)/1.6 Inter, sans-serif;
                     letter-spacing: -.015em;
                     color: inherit
                 }
@@ -1825,15 +1904,20 @@
                 }
 
                 .t-avatar {
-                    width: 42px;
-                    height: 42px;
+                    width: 44px;
+                    height: 44px;
                     border-radius: 50%;
                     background: #D44001;
                     color: #ffffff;
                     display: grid;
                     place-items: center;
                     font: 700 14px/1 Poppins, sans-serif;
-                    flex-shrink: 0
+                    flex-shrink: 0;
+                    transition: transform .35s cubic-bezier(.16, 1, .3, 1)
+                }
+
+                .t-card:hover .t-avatar {
+                    transform: scale(1.08)
                 }
 
                 .t-author b {
@@ -1844,8 +1928,14 @@
                 .t-author span {
                     display: block;
                     font-size: 13px;
-                    opacity: .66;
+                    opacity: .68;
                     margin-top: 2px
+                }
+
+                @media(prefers-reduced-motion: reduce) {
+                    .t-card {
+                        animation: none
+                    }
                 }
 
                 @media(max-width: 960px) {
@@ -2187,8 +2277,8 @@
                     </div>
                 </div>
             </section>
-            <section class="testimonials-section" id="testimonials" aria-labelledby="h-testimonials">
-                <div class="c" style="padding-top:clamp(64px,9vw,112px);padding-bottom:clamp(64px,9vw,112px)">
+            <section class="testimonials-section" id="testimonials" aria-labelledby="h-testimonials" hidden>
+                <div class="c" style="padding-top:clamp(56px,7vw,96px);padding-bottom:clamp(48px,6vw,76px)">
                     <div class="testimonials-head">
                         <div>
                             <p class="section-kicker rv">Client words</p>
@@ -2196,47 +2286,7 @@
                         </div>
                         <a class="btn k rv" href="./Work.dc.html">See case studies <svg class="cs-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></a>
                     </div>
-                    <div class="testimonials-grid">
-                        <article class="t-card is-dark rv">
-                            <div class="t-card-top">
-                                <span class="t-pill">Brand Identity</span>
-                            </div>
-                            <p class="t-quote">“Creative Sparx gave Misrahville an identity that immediately elevated how talent and partners perceive us. Everything from the monogram to print rollouts felt intentional.”</p>
-                            <div class="t-author">
-                                <span class="t-avatar" aria-hidden="true">M</span>
-                                <div>
-                                    <b>Misrahville Team</b>
-                                    <span>Talent &amp; Excellence Platform</span>
-                                </div>
-                            </div>
-                        </article>
-                        <article class="t-card rv">
-                            <div class="t-card-top">
-                                <span class="t-pill">Fintech · Product UI</span>
-                            </div>
-                            <p class="t-quote">“Working directly with John made product decisions effortless. Complex payment flows became clear, and what we approved in design is exactly what shipped.”</p>
-                            <div class="t-author">
-                                <span class="t-avatar" style="background:#111111" aria-hidden="true">D</span>
-                                <div>
-                                    <b>DSocioPay Product</b>
-                                    <span>Fintech Payment Platform</span>
-                                </div>
-                            </div>
-                        </article>
-                        <article class="t-card rv">
-                            <div class="t-card-top">
-                                <span class="t-pill">Website &amp; Care</span>
-                            </div>
-                            <p class="t-quote">“Our admissions site went from dated to credible and fast. Having the same team handle ongoing maintenance gives us real peace of mind.”</p>
-                            <div class="t-author">
-                                <span class="t-avatar" style="background:#111111" aria-hidden="true">DC</span>
-                                <div>
-                                    <b>DCMT Polytechnic</b>
-                                    <span>Institution · Website Refresh</span>
-                                </div>
-                            </div>
-                        </article>
-                    </div>
+                    <div class="testimonials-grid"></div>
                 </div>
             </section>
             <section class="faq-section" id="faq" aria-labelledby="h-faq">

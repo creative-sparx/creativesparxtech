@@ -2221,19 +2221,33 @@
       });
     }
 
-    /* Render published testimonials from public.testimonials if present */
+    /* Render published testimonials from public.testimonials (hidden until real entries exist) */
+    const tSection = document.getElementById('testimonials');
     const tGrid = document.querySelector('.testimonials-grid');
     if (tGrid) {
-      sbApi.fetchPublicTable('testimonials', 'is_published=eq.true&order=sort_order.asc&select=tag_label,quote,author_name,author_role,avatar_initials,is_dark')
+      sbApi.fetchPublicTable('testimonials', 'is_published=eq.true&order=sort_order.asc&select=tag_label,quote,author_name,author_role,avatar_initials,country_flag,is_dark')
         .then((rows) => {
-          if (!rows.length) return;
+          if (!rows.length) {
+            if (tSection) tSection.hidden = true;
+            return;
+          }
+          if (tSection) tSection.hidden = false;
           const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
           tGrid.innerHTML = rows.map((t, i) => {
-            const dark = t.is_dark || i === 0;
+            const dark = Boolean(t.is_dark);
+            const flagHtml = t.country_flag
+              ? `<span class="t-country">${esc(t.country_flag)}</span>`
+              : '';
             return `
-              <article class="t-card${dark ? ' is-dark' : ''}">
-                <div class="t-card-top"><span class="t-pill">${esc(t.tag_label)}</span></div>
-                <p class="t-quote">“${esc(t.quote)}”</p>
+              <article class="t-card${dark ? ' is-dark' : ''}" style="--t-delay:${i * 90}ms">
+                <div class="t-card-top">
+                  <span class="t-pill">${esc(t.tag_label)}</span>
+                  ${flagHtml}
+                </div>
+                <div class="t-quote-wrap">
+                  <span class="t-quote-mark" aria-hidden="true">“</span>
+                  <p class="t-quote">${esc(t.quote)}</p>
+                </div>
                 <div class="t-author">
                   <span class="t-avatar"${dark ? '' : ' style="background:#111111"'} aria-hidden="true">${esc(t.avatar_initials)}</span>
                   <div><b>${esc(t.author_name)}</b><span>${esc(t.author_role)}</span></div>

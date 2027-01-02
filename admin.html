@@ -873,10 +873,36 @@
             <div class="field"><label>Avatar initials</label><input name="avatar_initials" maxlength="3" placeholder="M" required></div>
           </div>
           <div class="form-row">
-            <div class="field"><label>Client / Author name</label><input name="author_name" required></div>
-            <div class="field"><label>Role / Company</label><input name="author_role" required></div>
+            <div class="field"><label>Client / Author name</label><input name="author_name" placeholder="Real client name" required></div>
+            <div class="field"><label>Role / Company</label><input name="author_role" placeholder="Founder, Company" required></div>
           </div>
-          <div class="field"><label>Quote</label><textarea name="quote" required></textarea></div>
+          <div class="form-row">
+            <div class="field"><label>Country / Flag (optional)</label>
+              <select name="country_flag">
+                <option value="">No flag</option>
+                <option value="🇳🇬 Nigeria">🇳🇬 Nigeria</option>
+                <option value="🇬🇧 United Kingdom">🇬🇧 United Kingdom</option>
+                <option value="🇺🇸 United States">🇺🇸 United States</option>
+                <option value="🇨🇦 Canada">🇨🇦 Canada</option>
+                <option value="🇦🇪 UAE">🇦🇪 UAE</option>
+                <option value="🇬🇭 Ghana">🇬🇭 Ghana</option>
+                <option value="🇿🇦 South Africa">🇿🇦 South Africa</option>
+                <option value="🇰🇪 Kenya">🇰🇪 Kenya</option>
+                <option value="🇩🇪 Germany">🇩🇪 Germany</option>
+                <option value="🇫🇷 France">🇫🇷 France</option>
+                <option value="🇳🇱 Netherlands">🇳🇱 Netherlands</option>
+                <option value="🇦🇺 Australia">🇦🇺 Australia</option>
+                <option value="🌍 Remote">🌍 Remote</option>
+              </select>
+            </div>
+            <div class="field"><label>Card style</label>
+              <select name="is_dark">
+                <option value="false">Light (warm cream)</option>
+                <option value="true">Dark (featured)</option>
+              </select>
+            </div>
+          </div>
+          <div class="field"><label>Quote</label><textarea name="quote" placeholder="Exact client quote..." required></textarea></div>
           <button class="btn primary" type="submit">Save testimonial</button>
         </form>
         <div class="grid grid-2" id="testimonials-list"></div>
@@ -1944,8 +1970,8 @@
               <article class="card">
                 <div class="card-head">
                   <div>
-                    <div class="card-title">${esc(t.author_name)}</div>
-                    <div class="card-meta">${esc(t.author_role)} · ${esc(t.tag_label)}</div>
+                    <div class="card-title">${esc(t.author_name)} ${t.country_flag ? `<span style="font-size:13px;font-weight:500;opacity:.8;margin-left:6px">${esc(t.country_flag)}</span>` : ''}</div>
+                    <div class="card-meta">${esc(t.author_role)} · ${esc(t.tag_label)}${t.is_dark ? ' · Dark card' : ''}</div>
                   </div>
                   <span class="badge ${t.is_published ? 'won' : ''}">${t.is_published ? 'Published' : 'Draft'}</span>
                 </div>
@@ -2365,13 +2391,15 @@
           avatar_initials: String(fd.get('avatar_initials') || 'C').toUpperCase(),
           author_name: fd.get('author_name'),
           author_role: fd.get('author_role'),
+          country_flag: fd.get('country_flag') || '',
+          is_dark: fd.get('is_dark') === 'true',
           quote: fd.get('quote'),
           is_published: true
         });
         if (!error) {
           e.target.reset();
           e.target.hidden = true;
-          toast('Testimonial saved');
+          toast('Testimonial published!');
           loadAll();
         } else {
           toast(`Failed to save testimonial: ${error.message}`, true);
